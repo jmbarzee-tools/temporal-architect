@@ -1,0 +1,1195 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "node": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+      "endedBy": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/49"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "node": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/worker:sandboxes/namespace:agents"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "node": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+      "startedBy": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/3",
+      "endedBy": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/69"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/1",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/2",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › signal sandbox.SandboxOrchestrator.Request(workflow.id, task.relevantAssets)",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/worker:sandboxes/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/1",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › signal Request",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/2"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/2",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › signal Request › sandboxId = newId()",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/3",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › signal Request › detach workflow Sandbox(sandboxId, assets)",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/worker:sandboxes/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/4",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › signal Request › detach workflow Sandbox(sandboxId, assets)",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/1",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › leaseDuration = 15m"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/2",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › renewBefore = 5m"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/3",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › grace = 10m"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/4",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › lease = null"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/5",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity helm.RenderChart(\"sandbox\", \"sandbox-{sandboxId}\", pods.namespace, Values{sandboxId, assets, pods}) -\u003e resources"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/6",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity helm.RenderChart(\"sandbox\", \"sandbox-{sandboxId}\", pods.namespace, Values{sandboxId, assets, pods}) -\u003e resources"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/7",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity kube.Create(resources) -\u003e ids"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/8",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity kube.Create(resources) -\u003e ids"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/9",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity kube.Ready(ids)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/10",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity kube.Ready(ids)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/11",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › deadline = workflow.now() + grace"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/12",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/13",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (lease != null)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/14",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/15",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/16",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/5",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › signal Request › signal agent.Agent.SandboxAssign(sandboxId)",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/worker:sandboxes/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/6",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › served = 0"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/7",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/8",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for › await signal Request",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/3",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal SandboxAssign",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/5"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/4",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal SandboxAssign › assigned = id",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/5",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @1"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/6",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @1 › timer(leaseWait)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/7",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @1 › signal SandboxAssign",
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/5"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/8",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @1 › timer(leaseWait)",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/9",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @1 › signal SandboxAssign › signal sandbox.Sandbox.LeaseRequest(workflow.id)",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/10",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @2"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/11",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @2 › timer(deadline - workflow.now())"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/9",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for › await signal Request",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/2"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/10",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for › served = served + 1",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/11",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for › if (served \u003e= 1000)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/12",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator/13",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.SandboxOrchestrator › for › await signal Request",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/17",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRequest",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/9"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/18",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRequest › pass",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/19",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/9"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/20",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        1
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/21",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester › if (lease == null or lease.owner == requester or workflow.now() \u003e= lease.expiry)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/22",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester › if (lease == null or lease.owner == requester or workflow.now() \u003e= lease.expiry) › lease = Lease{sandboxId, owner: requester, expiry: workflow.now() + leaseDuration, renewBefore}",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/23",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester › if (lease == null or lease.owner == requester or workflow.now() \u003e= lease.expiry) › signal agent.Agent.SandboxLeaseGrant(lease)",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/12",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal SandboxLeaseGrant",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/23"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/13",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal SandboxLeaseGrant › lease = granted",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/14",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @2 › signal SandboxLeaseGrant",
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/23"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/15",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @2 › timer(deadline - workflow.now())",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/16",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › if (resume == null) › await one @2 › signal SandboxLeaseGrant › context = [instructions, task]"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/17",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/18",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "activity:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.CallModel/worker:agents/namespace:agents",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/19",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/20",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/21",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › if (reply.toolCalls == null)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/22",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › for (call in reply.toolCalls)",
+      "visit": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/23",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › for (call in reply.toolCalls) › activity sandbox.RunTool(call) -\u003e output",
+      "visit": [
+        1,
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "activity:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.RunTool/worker:agents/namespace:agents",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/24",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › for (call in reply.toolCalls) › activity sandbox.RunTool(call) -\u003e output",
+      "visit": [
+        1,
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/25",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › for (call in reply.toolCalls) › activity sandbox.RunTool(call) -\u003e output",
+      "visit": [
+        1,
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/26",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/27",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        2
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "activity:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.CallModel/worker:agents/namespace:agents",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/28",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/29",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/30",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › if (reply.toolCalls == null)",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/31",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @1 › if (reply.toolCalls == null) › break",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/32",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal sandbox.Sandbox.LeaseRelease(workflow.id) @1",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/33",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › await signal UserPrompt"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/34",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal UserPrompt",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/35",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal UserPrompt › pass",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/36",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › await signal UserPrompt"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/37",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal sandbox.Sandbox.LeaseRequest(workflow.id)",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/38",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › await signal SandboxLeaseGrant"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/24",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/25",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (lease != null)",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/26",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline)",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/27",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/28",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/29",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRelease",
+      "visit": [
+        1
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/32"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/30",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRelease › if (lease != null and lease.owner == requester)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/31",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRequest",
+      "visit": [
+        2
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/37"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/32",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRequest › pass",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/33",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRelease",
+      "visit": [
+        2
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/32"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/34",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        2
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/35",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRelease › continue",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/36",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/37",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (lease != null)",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/38",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline)",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/39",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/40",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/41",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester",
+      "visit": [
+        3
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/37"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/42",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        3
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/43",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester › if (lease == null or lease.owner == requester or workflow.now() \u003e= lease.expiry)",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/44",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester › if (lease == null or lease.owner == requester or workflow.now() \u003e= lease.expiry) › lease = Lease{sandboxId, owner: requester, expiry: workflow.now() + leaseDuration, renewBefore}",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/45",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRequest -\u003e requester › if (lease == null or lease.owner == requester or workflow.now() \u003e= lease.expiry) › signal agent.Agent.SandboxLeaseGrant(lease)",
+      "visit": [
+        3
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/39",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal SandboxLeaseGrant",
+      "visit": [
+        2
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/45"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/40",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal SandboxLeaseGrant › lease = granted",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/41",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › await signal SandboxLeaseGrant",
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/45"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/42",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @2",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/43",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @2 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "activity:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.CallModel/worker:agents/namespace:agents",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/44",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @2 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/45",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @2 › activity CallModel(context, tools) -\u003e reply",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/46",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @2 › if (reply.toolCalls == null)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/47",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › for @2 › if (reply.toolCalls == null) › break",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/48",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › signal sandbox.Sandbox.LeaseRelease(workflow.id) @2",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/worker:agents/namespace:agents",
+        "to": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/worker:sandboxes/namespace:agents",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/49",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent › close complete(Result{context})"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/46",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/47",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (lease != null)",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/48",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline)",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/49",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/50",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/51",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "arrive",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRelease",
+      "visit": [
+        2
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/48"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/52",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › signal LeaseRelease › if (lease != null and lease.owner == requester)",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/53",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRelease",
+      "visit": [
+        4
+      ],
+      "from": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1.Agent/48"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/54",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        4
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/55",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › signal LeaseRelease › continue",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/56",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/57",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (lease != null)",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/58",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline)",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/59",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/60",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/61",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now())",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/62",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › await one › timer(deadline - workflow.now()) › continue",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/63",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for",
+      "visit": [
+        6
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/64",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (lease != null)",
+      "visit": [
+        6
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/65",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline)",
+      "visit": [
+        6
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/66",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › for › if (workflow.now() \u003e= deadline) › break",
+      "visit": [
+        6
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/67",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity kube.Delete(ids)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/68",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › activity kube.Delete(ids)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox/69",
+      "lane": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1.Sandbox › close complete"
+    }
+  ]
+}

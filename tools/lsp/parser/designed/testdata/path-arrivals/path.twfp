@@ -1,0 +1,4 @@
+path Case
+	workflow Root
+		for (i < 3): 3
+			arrives Poke at pass 2

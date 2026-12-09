@@ -1,0 +1,21 @@
+# One sandbox leased and released twice, then expired; its orchestrator
+# waits for the next request.
+package sandbox
+
+path LeasedTwice
+	workflow SandboxOrchestrator
+		for: 2
+	workflow Sandbox
+		for: 6
+			pass 1, 3:
+				await one:
+					signal LeaseRequest -> requester:
+						if (lease == null or lease.owner == requester or workflow.now() >= lease.expiry)
+			pass 2, 4:
+				await one:
+					signal LeaseRelease
+			pass 5:
+				await one:
+					timer(deadline - workflow.now())
+			pass 6:
+				if (workflow.now() >= deadline)

@@ -1,0 +1,46 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › if (c)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › if (c)",
+      "visit": [
+        2
+      ]
+    }
+  ]
+}

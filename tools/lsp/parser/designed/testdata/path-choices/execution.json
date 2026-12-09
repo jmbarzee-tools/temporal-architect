@@ -1,0 +1,327 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/36"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › if (x.a)"
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › if (x.a) › activity A()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:A/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › if (x.a) › activity A()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › if (x.a) › activity A()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › switch (x.kind)"
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › switch (x.kind) › case \"one\""
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › switch (x.kind) › case \"one\" › activity A()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:A/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/8",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › switch (x.kind) › case \"one\" › activity A()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/9",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › switch (x.kind) › case \"one\" › activity A()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/10",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for (i in x.items)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/11",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/12",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:B/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/13",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/14",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/15",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › if (x.done)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/16",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:Root/17",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        2
+      ],
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:B/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/18",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/19",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/20",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › if (x.done)",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:Root/21",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:Root/22",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        3
+      ],
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:B/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/23",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        3
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/24",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › for › activity B()",
+      "visit": [
+        3
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/25",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › if (x.done)",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:Root/26",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for › if (x.done) › break",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:Root/27",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one"
+    },
+    {
+      "id": "workflow:Root/28",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › activity A()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:A/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/29",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await one › activity A()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/30",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › timer(1h)"
+    },
+    {
+      "id": "workflow:Root/31",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one › timer(1h)"
+    },
+    {
+      "id": "workflow:Root/32",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one › activity A()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/33",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › timer(1h) › activity B()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:B/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/34",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await one › timer(1h) › activity B()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/35",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one › timer(1h) › activity B()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/36",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    }
+  ]
+}

@@ -120,11 +120,11 @@ func (e *expander) overlaid(kind InputKind, canon string) bool {
 	return false
 }
 
-// walk adds the `.twf` files of the directory whose argument spelling is
+// walk adds the package files of the directory whose argument spelling is
 // spelledDir and whose canonical path is canonDir: recursively for a Tree,
 // directly inside it for a Dir. A walk follows Go's rules: entries named `.*`
 // or `_*`, directories named `testdata`, and symlinks are skipped (a symlinked
-// `.twf` file would take its target's directory). Entries are visited in
+// file would take its target's directory). Entries are visited in
 // lexical order, and overlaid files not on disk join at their position.
 func (e *expander) walk(spelledDir, canonDir string, recursive bool) {
 	for _, ent := range e.entries(canonDir) {
@@ -138,7 +138,7 @@ func (e *expander) walk(spelledDir, canonDir string, recursive bool) {
 		case !ent.onDisk:
 			// An overlay, or a directory holding one.
 			if _, ok := e.overlays[canon]; ok {
-				if strings.HasSuffix(name, ".twf") {
+				if packageFile(name) {
 					e.add(spell(spelled), canon, "")
 				}
 			} else if recursive && name != "testdata" {
@@ -149,10 +149,16 @@ func (e *expander) walk(spelledDir, canonDir string, recursive bool) {
 			if recursive && name != "testdata" {
 				e.walk(spelled, canon, true)
 			}
-		case strings.HasSuffix(name, ".twf"):
+		case packageFile(name):
 			e.add(spell(spelled), canon, canon)
 		}
 	}
+}
+
+// packageFile reports whether name is a file a walk reads: a design, `.twf`,
+// or its paths, `.twfp` (spec 16).
+func packageFile(name string) bool {
+	return strings.HasSuffix(name, ".twf") || strings.HasSuffix(name, ".twfp")
 }
 
 // entry is one name a directory lists: on disk with its type, or only the
@@ -368,7 +374,7 @@ func Canonicalize(path string) string {
 	return e.canonical(path)
 }
 
-// InWalk reports whether a Tree walk of root reaches the `.twf` file at path,
+// InWalk reports whether a Tree walk of root reaches the package file at path,
 // under ParseSources' skip rules. Both are canonicalized first.
 func InWalk(root, path string) bool {
 	e, err := newExpander(Canonical, nil)
@@ -376,7 +382,7 @@ func InWalk(root, path string) bool {
 		return false
 	}
 	rel, err := filepath.Rel(e.canonical(root), e.canonical(path))
-	if err != nil || rel == "." || !strings.HasSuffix(rel, ".twf") {
+	if err != nil || rel == "." || !packageFile(rel) {
 		return false
 	}
 	elems := strings.Split(rel, string(filepath.Separator))

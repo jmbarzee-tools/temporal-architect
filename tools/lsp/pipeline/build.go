@@ -1,10 +1,13 @@
 package pipeline
 
 import (
+	"fmt"
+
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/decompose"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/execution"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/graph"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 )
 
 // Payload is the parse→graph result for in-process consumers (the twf serve
@@ -32,6 +35,8 @@ type Payload struct {
 	Diagnostics   []Diagnostic         `json:"diagnostics"`
 	Decomposition *decompose.Result    `json:"decomposition,omitempty"`
 	Execution     *execution.Execution `json:"execution,omitempty"`
+	// Paths are the inputs' `.twfp` paths; only their diagnostics reach the wire.
+	Paths *paths.Set `json:"-"`
 }
 
 // Build parses + resolves + validates the given inputs and extracts the
@@ -42,11 +47,19 @@ type Payload struct {
 // Graph diagnostics are appended after the parse/resolve/validate diagnostics,
 // mirroring the exact ordering the `twf graph` command uses, so the diagnostic
 // order in the Payload matches the CLI.
-func Build(paths []string) (Payload, error) {
-	file, diags, err := ParseFiles(paths)
+func Build(inputs []string) (Payload, error) {
+	if len(inputs) == 0 {
+		return Payload{}, fmt.Errorf("no input files")
+	}
+	in, err := inputsFor(inputs)
 	if err != nil {
 		return Payload{}, err
 	}
+	res, err := ParseSources(Request{Inputs: in})
+	if err != nil {
+		return Payload{}, err
+	}
+	file, diags := res.File, res.Diagnostics
 
 	var g *graph.Graph
 	if file != nil {
@@ -58,5 +71,6 @@ func Build(paths []string) (Payload, error) {
 		AST:         file,
 		Graph:       g,
 		Diagnostics: EnsureSlice(diags),
+		Paths:       res.Paths,
 	}, nil
 }

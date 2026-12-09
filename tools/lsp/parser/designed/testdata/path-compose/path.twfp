@@ -1,0 +1,12 @@
+path Lib
+	workflow Root
+		for: 2
+			pass 2:
+				if (c)
+
+path Case
+	compose Lib
+	workflow Root
+		for:
+			if (c):
+				else

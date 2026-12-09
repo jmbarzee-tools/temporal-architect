@@ -171,7 +171,7 @@ func (x *expander) walkProvider(p string, m knownModule, inputs map[string]*pars
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
 		name := e.Name()
-		if strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || !strings.HasSuffix(name, ".twf") || e.Type()&os.ModeSymlink != 0 || e.IsDir() {
+		if strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || !packageFile(name) || e.Type()&os.ModeSymlink != 0 || e.IsDir() {
 			continue
 		}
 		file := filepath.Join(dir, name)
@@ -223,7 +223,7 @@ func providesBelow(dir, rest string) bool {
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
 		name := e.Name()
-		if !skipped(name) && strings.HasSuffix(name, ".twf") && e.Type().IsRegular() && firstTokenIsPackage(filepath.Join(dir, name)) {
+		if !skipped(name) && packageFile(name) && e.Type().IsRegular() && firstTokenIsPackage(filepath.Join(dir, name)) {
 			return true
 		}
 	}

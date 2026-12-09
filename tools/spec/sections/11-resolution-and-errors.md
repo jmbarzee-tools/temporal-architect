@@ -156,6 +156,23 @@ Diagnostics for [`@sdk` annotations](./03-workers-and-namespaces.md#sdk-annotati
 | `WORKER_MULTI_SDK` | a worker with `@sdk` in more than one SDK | warning |
 | `CROSS_SDK_CALL` | an activity, workflow or Nexus call, or a signal send, whose caller's worker and callee's worker (for Nexus, the one hosting the service) both carry `@sdk` and share no SDK | hint |
 
+### Paths
+
+Diagnostics for [`.twfp` paths](./16-paths.md), at the path file's line.
+
+| Code | Trigger | Severity |
+|---|---|---|
+| `PATH_DUPLICATE` | two paths with one name in a package, reported at both | error |
+| `PATH_UNDEFINED` | a `compose` naming no path, or through a qualifier no import binds; an `occur` naming no `outside` lane of its path; an `arrives` naming no signal or update of its lane's workflow | error |
+| `PATH_UNDEFINED_LANE` | a `workflow` lane through a qualifier no import binds, or naming a workflow its package in the run does not define | error |
+| `PATH_EXTERNAL_LANE` | a `workflow` lane through an import whose package is not in the run, with lines under it, which answer nothing | warning |
+| `PATH_COMPOSE_EXTERNAL` | a `compose` through an import whose package is not in the run | error |
+| `PATH_COMPOSE_CYCLE` | a path that composes itself, through any chain | error |
+| `PATH_STALE_HEAD` | a head no statement under its parent has, naming the nearest surviving ancestor | error |
+| `PATH_AMBIGUOUS_HEAD` | a head without `@n` that siblings share | error |
+| `PATH_MISPLACED_ANSWER` | an answer its statement cannot take: `: n` off a `for`; `pass` or `arrives` outside one; `else` outside an `if` or `switch`; an `occur` directly under a lane; an `arrives` past the passes its `for`'s selector counts. Also a head the path reader rejects (an empty head, a rank below 1) | error |
+| `PATH_RUN_INCOMPLETE` | `twf run --path` leaves open a run whose workflow the path answers for, naming the run and the statement it waits at; at the path's header | warning |
+
 ## Examples
 
 See the `skills/temporal-architect-design/topics/` directory for complete working examples of all language features.

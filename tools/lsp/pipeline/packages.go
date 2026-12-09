@@ -10,6 +10,7 @@ import (
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/module"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/parser"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/resolver"
 )
 
@@ -20,6 +21,8 @@ type parsed struct {
 	pos  int // input position
 	file *ast.File
 	errs []*parser.ParseError
+	// paths is a `.twfp`'s; its file is the paths' header.
+	paths *paths.File
 
 	// On-disk sources only (canonical != ""):
 	dir     string // canonical directory

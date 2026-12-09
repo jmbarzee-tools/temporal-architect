@@ -1,0 +1,19 @@
+# A path brings an outside input as a loop's pass begins, and only then: its
+# handler runs at that pass's wait, and the later await takes it.
+
+workflow Root():
+	signal Poke():
+		pass
+
+	for (i < 3):
+		await timer(1m)
+	await signal Poke
+	close complete
+
+worker w:
+	workflow Root
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

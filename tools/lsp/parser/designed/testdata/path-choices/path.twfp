@@ -1,0 +1,11 @@
+path Case
+	workflow Root
+		if (x.a)
+		switch (x.kind):
+			case "one"
+		for (i in x.items): 0
+		for: 3
+			pass 3:
+				if (x.done)
+		await one:
+			timer(1h)

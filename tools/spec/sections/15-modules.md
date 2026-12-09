@@ -49,8 +49,9 @@ file on disk, `/`-separated and possibly through `..`, read from the module root
   normalization resolved. One file named twice — relative and absolute, through a symlink, or by a
   file argument and a directory holding it — is one input, at its first position. A directory
   symlinked into a module is not part of it.
-- **Walking** a directory argument skips entries named `.*` or `_*`, directories named `testdata`,
-  and symlinks (a symlinked `.twf` would take its target's directory and package). An argument
+- **Walking** a directory argument reads its `.twf` files and their [paths](./16-paths.md),
+  `.twfp`. It skips entries named `.*` or `_*`, directories named `testdata`, and symlinks (a
+  symlinked file would take its target's directory and package). An argument
   itself is never skipped; an explicit symlinked file argument is its target. The walk descends
   into nested modules.
 - **Input order** is argument order, then walk order — lexical within each directory.
@@ -102,7 +103,7 @@ looks on disk:
   path does not lie under the part of the path walked so far, ends the walk; otherwise the walk
   continues inside that module.
 - At the last element, the directory **provides** the package when it holds a non-skipped `.twf`
-  file whose first token is `package`. None of its package files among the inputs is
+  or `.twfp` file whose first token is `package`. None of its package files among the inputs is
   `IMPORT_NOT_LOADED`; all of them ignored is silent.
 - No provider under a known module, the module path compared ignoring case, is `IMPORT_NOT_FOUND`,
   naming the reason (`module path differs in case` when it lies under one only ignoring case) — and,
