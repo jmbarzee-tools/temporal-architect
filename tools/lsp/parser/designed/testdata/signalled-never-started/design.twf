@@ -1,0 +1,24 @@
+# A workflow the design signals but never starts is running when first
+# signalled; the send reaches its latest run.
+
+workflow Root():
+	signal Registry.Register("root")
+		id: "registry"
+	close complete
+
+workflow Registry():
+	id_scheme: "registry"
+	signal Register(name: string):
+		pass
+
+	await signal Register -> name
+	close complete
+
+worker w:
+	workflow Root
+	workflow Registry
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

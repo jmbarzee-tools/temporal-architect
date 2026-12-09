@@ -1,0 +1,53 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/3"
+    },
+    {
+      "id": "workflow:Slow",
+      "node": "workflow:Slow/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Slow/2"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › promise slow \u003c- workflow Slow()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Slow/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › promise slow \u003c- workflow Slow()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Slow/1",
+      "lane": "workflow:Slow",
+      "kind": "reach",
+      "stmt": "workflow:Slow › await timer(1h)"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    },
+    {
+      "id": "workflow:Slow/2",
+      "lane": "workflow:Slow",
+      "kind": "end",
+      "outcome": "terminated"
+    }
+  ]
+}

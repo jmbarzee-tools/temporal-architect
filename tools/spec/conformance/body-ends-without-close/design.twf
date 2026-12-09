@@ -1,0 +1,29 @@
+# 06 Close: "A workflow body that ends without close completes its run as
+# close complete does: return <expr> with that result, a bare return or its
+# last statement with none. The run ends there."
+
+workflow Root():
+	workflow Returns()
+	workflow RunsOut()
+	close complete
+
+workflow Returns():
+	activity Work() -> result
+	return result
+
+workflow RunsOut():
+	activity Work()
+
+activity Work():
+	return
+
+worker w:
+	workflow Root
+	workflow Returns
+	workflow RunsOut
+	activity Work
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

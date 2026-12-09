@@ -1,0 +1,19 @@
+# 06 call options: "ABANDON (child continues independently)"; Detach: "A
+# detached call is guaranteed to start, outlives its caller"
+
+workflow Root():
+	detach workflow Slow()
+	close complete
+
+workflow Slow():
+	await timer(1h)
+	close complete
+
+worker w:
+	workflow Root
+	workflow Slow
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

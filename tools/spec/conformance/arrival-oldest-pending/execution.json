@@ -1,0 +1,145 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/5"
+    },
+    {
+      "id": "workflow:Peer",
+      "node": "workflow:Peer/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Peer/11"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › detach workflow Peer()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Peer/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › detach workflow Peer()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Peer/1",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await timer(1h)"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal Peer.Ping(\"first\")",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Peer/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal Peer.Ping(\"second\")",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Peer/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    },
+    {
+      "id": "workflow:Peer/2",
+      "lane": "workflow:Peer",
+      "kind": "arrive",
+      "stmt": "workflow:Peer › signal Ping",
+      "visit": [
+        1
+      ],
+      "from": "workflow:Root/3"
+    },
+    {
+      "id": "workflow:Peer/3",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › signal Ping › pass",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Peer/4",
+      "lane": "workflow:Peer",
+      "kind": "arrive",
+      "stmt": "workflow:Peer › signal Ping",
+      "visit": [
+        2
+      ],
+      "from": "workflow:Root/4"
+    },
+    {
+      "id": "workflow:Peer/5",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › signal Ping › pass",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:Peer/6",
+      "lane": "workflow:Peer",
+      "kind": "end",
+      "stmt": "workflow:Peer › await timer(1h)"
+    },
+    {
+      "id": "workflow:Peer/7",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n @1"
+    },
+    {
+      "id": "workflow:Peer/8",
+      "lane": "workflow:Peer",
+      "kind": "end",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n @1",
+      "from": "workflow:Root/3"
+    },
+    {
+      "id": "workflow:Peer/9",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n @2"
+    },
+    {
+      "id": "workflow:Peer/10",
+      "lane": "workflow:Peer",
+      "kind": "end",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n @2",
+      "from": "workflow:Root/4"
+    },
+    {
+      "id": "workflow:Peer/11",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › close complete"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# An if is not taken; a switch takes its else.
+
+workflow Root(order: Order):
+	if (order.rush):
+		activity Expedite()
+	else:
+		activity Queue()
+	switch (order.region):
+		case "eu":
+			activity Expedite()
+		else:
+			activity Queue()
+	close complete
+
+activity Expedite():
+	return
+
+activity Queue():
+	return
+
+worker w:
+	workflow Root
+	activity Expedite
+	activity Queue
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

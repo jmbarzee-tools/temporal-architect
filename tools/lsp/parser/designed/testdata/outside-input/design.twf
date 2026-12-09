@@ -1,0 +1,20 @@
+# An input no workflow in the design sends arrives when first awaited.
+
+workflow Root():
+	signal Approve(by: string):
+		pass
+
+	update Amend(change: Change) -> (Order):
+		return order
+
+	await signal Approve -> by
+	await update Amend
+	close complete
+
+worker w:
+	workflow Root
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

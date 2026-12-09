@@ -1,0 +1,29 @@
+# 06 Signal and update arrival: "an arrival the run's first workflow task
+# carries, a signal-with-start included, runs its handler before the body's
+# first statement."
+
+workflow Root():
+	signal Registry.Register("root")
+		id: "registry"
+	close complete
+
+workflow Registry():
+	id_scheme: "registry"
+	signal Register(name: string):
+		activity Note()
+
+	await signal Register -> name
+	close complete
+
+activity Note():
+	return
+
+worker w:
+	workflow Root
+	workflow Registry
+	activity Note
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

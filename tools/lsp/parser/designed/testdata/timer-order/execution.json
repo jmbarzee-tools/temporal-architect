@@ -1,0 +1,129 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/17"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @1"
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @1 › timer(1h)"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @1 › timer(5m)"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one @1 › timer(5m)"
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one @1 › timer(1h)",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @1 › timer(5m) › activity Proceed()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:Proceed/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await one @1 › timer(5m) › activity Proceed()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/8",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one @1 › timer(5m) › activity Proceed()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/9",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @2"
+    },
+    {
+      "id": "workflow:Root/10",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @2 › timer(deadline - workflow.now())"
+    },
+    {
+      "id": "workflow:Root/11",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @2 › timer(1m)"
+    },
+    {
+      "id": "workflow:Root/12",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one @2 › timer(deadline - workflow.now())"
+    },
+    {
+      "id": "workflow:Root/13",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one @2 › timer(1m)",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:Root/14",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one @2 › timer(deadline - workflow.now()) › activity Proceed()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:Proceed/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/15",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await one @2 › timer(deadline - workflow.now()) › activity Proceed()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/16",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one @2 › timer(deadline - workflow.now()) › activity Proceed()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/17",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    }
+  ]
+}

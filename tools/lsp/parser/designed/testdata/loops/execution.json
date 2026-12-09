@@ -1,0 +1,132 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for (item in items)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for (item in items) › activity Process(item)",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:Process/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › for (item in items) › activity Process(item)",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › for (item in items) › activity Process(item)",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for @1",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for @1 › activity Poll()",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:Poll/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › for @1 › activity Poll()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/8",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › for @1 › activity Poll()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/9",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for @1 › if (done)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/10",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for @2",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/11",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › for @2 › await timer(1m)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/12",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › for @2 › await timer(1m)",
+      "visit": [
+        1
+      ]
+    }
+  ]
+}

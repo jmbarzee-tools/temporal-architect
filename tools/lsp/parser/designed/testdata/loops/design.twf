@@ -1,0 +1,29 @@
+# A loop runs one pass, then leaves along its condition or its first break;
+# a for: with neither holds its run there.
+
+workflow Root(items: Items):
+	for (item in items):
+		activity Process(item)
+	for:
+		activity Poll()
+		if (done):
+			break
+	for:
+		await timer(1m)
+	close complete
+
+activity Process(item: Item):
+	return
+
+activity Poll():
+	return
+
+worker w:
+	workflow Root
+	activity Process
+	activity Poll
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

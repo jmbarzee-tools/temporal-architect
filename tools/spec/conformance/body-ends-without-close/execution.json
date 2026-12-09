@@ -1,0 +1,137 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/7"
+    },
+    {
+      "id": "workflow:Returns",
+      "node": "workflow:Returns/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Returns/4"
+    },
+    {
+      "id": "workflow:RunsOut",
+      "node": "workflow:RunsOut/worker:w/namespace:n",
+      "startedBy": "workflow:Root/4",
+      "endedBy": "workflow:RunsOut/3"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › workflow Returns()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Returns/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › workflow Returns()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Returns/1",
+      "lane": "workflow:Returns",
+      "kind": "reach",
+      "stmt": "workflow:Returns › activity Work() -\u003e result",
+      "edge": {
+        "from": "workflow:Returns/worker:w/namespace:n",
+        "to": "activity:Work/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Returns/2",
+      "lane": "workflow:Returns",
+      "kind": "start",
+      "stmt": "workflow:Returns › activity Work() -\u003e result",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Returns/3",
+      "lane": "workflow:Returns",
+      "kind": "end",
+      "stmt": "workflow:Returns › activity Work() -\u003e result",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Returns/4",
+      "lane": "workflow:Returns",
+      "kind": "reach",
+      "stmt": "workflow:Returns › return result"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › workflow Returns()",
+      "attempt": 1,
+      "from": "workflow:Returns/4"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › workflow RunsOut()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:RunsOut/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › workflow RunsOut()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:RunsOut/1",
+      "lane": "workflow:RunsOut",
+      "kind": "reach",
+      "stmt": "workflow:RunsOut › activity Work()",
+      "edge": {
+        "from": "workflow:RunsOut/worker:w/namespace:n",
+        "to": "activity:Work/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:RunsOut/2",
+      "lane": "workflow:RunsOut",
+      "kind": "start",
+      "stmt": "workflow:RunsOut › activity Work()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:RunsOut/3",
+      "lane": "workflow:RunsOut",
+      "kind": "end",
+      "stmt": "workflow:RunsOut › activity Work()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › workflow RunsOut()",
+      "attempt": 1,
+      "from": "workflow:RunsOut/3"
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    }
+  ]
+}

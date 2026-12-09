@@ -13,6 +13,9 @@ tools/spec/
   spec_test.go     # invariants enforced at `go test` time
   sections/
     NN-slug.md     # one section per file, ordered by NN prefix
+  conformance/
+    <case>/        # design.twf and the execution.json `twf run` derives from
+                   # it, one per rule; run by tools/lsp/parser/designed
 ```
 
 Each file in `sections/` is one logical chunk of the spec. The numeric

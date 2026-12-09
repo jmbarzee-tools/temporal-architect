@@ -1,0 +1,29 @@
+# 06 Signal and update arrival: "A waiter … takes the oldest pending arrival of
+# X …; with none pending it waits for the next."
+
+workflow Root():
+	detach workflow Peer()
+	signal Peer.Ping("first")
+		id: "peer"
+	signal Peer.Ping("second")
+		id: "peer"
+	close complete
+
+workflow Peer():
+	id_scheme: "peer"
+	signal Ping(n: string):
+		pass
+
+	await timer(1h)
+	await signal Ping -> n
+	await signal Ping -> n
+	close complete
+
+worker w:
+	workflow Root
+	workflow Peer
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

@@ -1,0 +1,27 @@
+# 13 Cross-Workflow Signals: a handle head reaches "The child the sender
+# started and holds"
+
+workflow Root():
+	promise first <- workflow Child()
+	promise second <- workflow Child()
+	signal first.Ping("one")
+	signal second.Ping("two")
+	await first
+	await second
+	close complete
+
+workflow Child():
+	signal Ping(n: string):
+		pass
+
+	await signal Ping -> n
+	close complete
+
+worker w:
+	workflow Root
+	workflow Child
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

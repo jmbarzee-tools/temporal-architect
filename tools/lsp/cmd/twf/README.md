@@ -271,6 +271,22 @@ The `chunks` payload shape is the `decompose.Result` family in
 [`decompose/result.go`](../../parser/decompose/result.go), projected to
 TypeScript in [`@temporal-architect/wire-types`](../../../wire-types).
 
+### `twf run`
+
+Derive the **execution** of one workflow, and of every run it reaches, from
+the design alone: the pipeline payload (`ast`, `parserGraph`, `diagnostics`)
+with `execution` filled, in the contract of
+[`execution`](../../parser/execution).
+
+```bash
+twf run Order design/ | jq '.execution'
+```
+
+The spec decides what it states, and each rule the walk executes has a case
+under [`tools/spec/conformance`](../../../spec/conformance). Every choice the
+design leaves to input takes a default; `twf run --help` and
+[COMMANDS.md](./COMMANDS.md#twf-run) list them.
+
 ---
 
 ## JSON envelope
@@ -392,8 +408,8 @@ The complete list of `kind` + `code` combinations:
   path, so no continue-as-new either
 - `PROMISE_NEVER_AWAITED` (warning) — a promise no await, race or signal send
   takes after its binding
-- `CONDITION_UNPAIRED` — a condition awaited and never set (error), or set and
-  never awaited (warning)
+- `CONDITION_UNPAIRED` — a condition awaited and never set (error), or declared
+  and never awaited (warning)
 - `WORKER_DUPLICATE_TYPE_NAME`
 - `WORKER_MULTI_SDK`, `IMPL_NOT_FOUND` (warnings), `CROSS_SDK_CALL` (hint) —
   `@sdk` annotations

@@ -1,0 +1,30 @@
+# 06 Await One: "The branches of an await all: case that loses go as inline
+# cases of the same kind: a timer is cancelled, an activity, child workflow or
+# Nexus call keeps running"
+
+workflow Root():
+	await one:
+		timer(1m):
+			activity Note()
+		await all:
+			await timer(1h)
+			workflow Child()
+	await timer(3h)
+	close complete
+
+workflow Child():
+	await timer(2h)
+	close complete
+
+activity Note():
+	return
+
+worker w:
+	workflow Root
+	workflow Child
+	activity Note
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

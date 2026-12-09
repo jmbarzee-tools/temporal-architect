@@ -1,0 +1,165 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/9"
+    },
+    {
+      "id": "workflow:Counter @1",
+      "node": "workflow:Counter/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Counter @1/4"
+    },
+    {
+      "id": "workflow:Counter @2",
+      "node": "workflow:Counter/worker:w/namespace:n",
+      "endedBy": "workflow:Counter @2/7",
+      "follows": "workflow:Counter @1"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › promise counter \u003c- workflow Counter()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Counter/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › promise counter \u003c- workflow Counter()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Counter @1/1",
+      "lane": "workflow:Counter @1",
+      "kind": "reach",
+      "stmt": "workflow:Counter › await one"
+    },
+    {
+      "id": "workflow:Counter @1/2",
+      "lane": "workflow:Counter @1",
+      "kind": "reach",
+      "stmt": "workflow:Counter › await one › timer(1h)"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await timer(2h)"
+    },
+    {
+      "id": "workflow:Counter @1/3",
+      "lane": "workflow:Counter @1",
+      "kind": "end",
+      "stmt": "workflow:Counter › await one › timer(1h)"
+    },
+    {
+      "id": "workflow:Counter @1/4",
+      "lane": "workflow:Counter @1",
+      "kind": "reach",
+      "stmt": "workflow:Counter › await one › timer(1h) › close continue_as_new"
+    },
+    {
+      "id": "workflow:Counter @2/1",
+      "lane": "workflow:Counter @2",
+      "kind": "reach",
+      "stmt": "workflow:Counter › await one"
+    },
+    {
+      "id": "workflow:Counter @2/2",
+      "lane": "workflow:Counter @2",
+      "kind": "reach",
+      "stmt": "workflow:Counter › await one › timer(1h)"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await timer(2h)"
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal counter.Stop()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Counter/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await counter"
+    },
+    {
+      "id": "workflow:Counter @2/3",
+      "lane": "workflow:Counter @2",
+      "kind": "arrive",
+      "stmt": "workflow:Counter › signal Stop",
+      "visit": [
+        1
+      ],
+      "from": "workflow:Root/5"
+    },
+    {
+      "id": "workflow:Counter @2/4",
+      "lane": "workflow:Counter @2",
+      "kind": "reach",
+      "stmt": "workflow:Counter › signal Stop › pass",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Counter @2/5",
+      "lane": "workflow:Counter @2",
+      "kind": "end",
+      "stmt": "workflow:Counter › await one › signal Stop",
+      "from": "workflow:Root/5"
+    },
+    {
+      "id": "workflow:Counter @2/6",
+      "lane": "workflow:Counter @2",
+      "kind": "end",
+      "stmt": "workflow:Counter › await one › timer(1h)",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:Counter @2/7",
+      "lane": "workflow:Counter @2",
+      "kind": "reach",
+      "stmt": "workflow:Counter › await one › signal Stop › close complete"
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › promise counter \u003c- workflow Counter()",
+      "attempt": 1,
+      "from": "workflow:Counter @2/7"
+    },
+    {
+      "id": "workflow:Root/8",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await counter"
+    },
+    {
+      "id": "workflow:Root/9",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    }
+  ]
+}
