@@ -509,6 +509,8 @@ break_stmt ::= 'break' NEWLINE
 continue_stmt ::= 'continue' NEWLINE
 ```
 
+`break` leaves the nearest enclosing `for`; `continue` starts its next iteration. Both are allowed only inside a `for`, in its body or the blocks nested in it.
+
 ## Assignment
 
 ```
