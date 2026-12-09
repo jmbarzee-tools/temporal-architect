@@ -1,0 +1,27 @@
+# 06 Signal and update arrival: "An arrival before then, one during the close
+# included, runs its handler in that run, and no waiter takes it"
+
+workflow Root():
+	signal Ping():
+		activity Note()
+
+	detach workflow Child()
+	close complete
+
+workflow Child():
+	signal Root.Ping()
+		id: parent
+	close complete
+
+activity Note():
+	return
+
+worker w:
+	workflow Root
+	workflow Child
+	activity Note
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

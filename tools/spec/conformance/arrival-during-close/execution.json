@@ -1,0 +1,102 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/7"
+    },
+    {
+      "id": "workflow:Child",
+      "node": "workflow:Child/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Child/2"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › detach workflow Child()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Child/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › detach workflow Child()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Child/1",
+      "lane": "workflow:Child",
+      "kind": "reach",
+      "stmt": "workflow:Child › signal Root.Ping()",
+      "edge": {
+        "from": "workflow:Child/worker:w/namespace:n",
+        "to": "workflow:Root/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "arrive",
+      "stmt": "workflow:Root › signal Ping",
+      "visit": [
+        1
+      ],
+      "from": "workflow:Child/1"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal Ping › activity Note()",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:Note/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › signal Ping › activity Note()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › signal Ping › activity Note()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    },
+    {
+      "id": "workflow:Child/2",
+      "lane": "workflow:Child",
+      "kind": "reach",
+      "stmt": "workflow:Child › close complete"
+    }
+  ]
+}

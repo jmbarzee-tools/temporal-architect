@@ -1,0 +1,20 @@
+# 06 Await One: "An inline timer case that loses is cancelled."
+
+workflow Root():
+	await one:
+		activity Fetch():
+			close complete
+		timer(1h):
+			close fail
+
+activity Fetch():
+	return
+
+worker w:
+	workflow Root
+	activity Fetch
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

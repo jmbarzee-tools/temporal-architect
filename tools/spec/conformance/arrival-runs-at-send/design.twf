@@ -1,0 +1,38 @@
+# 06 Signal and update arrival: "A received arrival runs its handler where the
+# body yields (at each await and signal send)"
+
+workflow Root():
+	signal Ping():
+		activity Note()
+
+	promise child <- workflow Child()
+	signal child.Hello()
+	activity Work()
+	await child
+	close complete
+
+workflow Child():
+	signal Hello():
+		pass
+
+	signal Root.Ping()
+		id: parent
+	await signal Hello
+	close complete
+
+activity Note():
+	return
+
+activity Work():
+	return
+
+worker w:
+	workflow Root
+	workflow Child
+	activity Note
+	activity Work
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

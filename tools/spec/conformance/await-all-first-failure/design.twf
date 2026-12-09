@@ -1,0 +1,26 @@
+# 06 Await All: "The first branch to fail fails the await all at once, with
+# that failure. The branches still running are not cancelled: … they end with
+# the run (a child per parent_close_policy)."
+
+workflow Root():
+	await all:
+		workflow Slow()
+		workflow Bad()
+	close complete
+
+workflow Slow():
+	await timer(1h)
+	close complete
+
+workflow Bad():
+	close fail
+
+worker w:
+	workflow Root
+	workflow Slow
+	workflow Bad
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

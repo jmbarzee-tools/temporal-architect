@@ -31,6 +31,7 @@ Examples:
   twf graph workflow.twf
   twf graph chunks workflow.twf
   twf graph chunks --ceiling 20 --json workflow.twf | jq '.chunks'
+  twf run Order design/ | jq '.execution'
   twf spec --list
   twf lsp
 
@@ -53,6 +54,7 @@ twf [flags]
 * [twf mcp](#twf-mcp)	 - Run the MCP server over stdio (parser tools + spec resources)
 * [twf mod](#twf-mod)	 - Module maintenance
 * [twf parse](#twf-parse)	 - Emit the canonical JSON envelope (AST + diagnostics + summary)
+* [twf run](#twf-run)	 - Derive a workflow's execution from the design, with no input
 * [twf spec](#twf-spec)	 - Print the embedded TWF language specification
 * [twf symbols](#twf-symbols)	 - List workflows and activities; --json for envelope output
 * [twf version](#twf-version)	 - Print the twf version
@@ -291,6 +293,54 @@ twf parse <file|dir...> [flags]
 
 ```
   -h, --help   help for parse
+```
+
+### SEE ALSO
+
+* [twf](#twf)	 - Temporal Workflow Format CLI
+
+## twf run
+
+Derive a workflow's execution from the design, with no input
+
+### Synopsis
+
+Derive the execution of one workflow, and of every run it reaches, from the
+design alone, and print the payload (ast, parserGraph, diagnostics) with its
+execution filled. <Workflow> is Name, or pkg.Name where names collide.
+
+The spec decides what it states. Every choice the design leaves to input, and
+every order it has no time for, takes a default:
+  - an if is not taken; a switch takes its else
+  - a loop runs one pass, then leaves along its condition or its first break;
+    a for: with neither holds its run there
+  - among await one cases the spec leaves tied, the first listed wins, whatever
+    its kind: outside input arrives only for that case, and an inline call case
+    completes only once nothing else can move
+  - an input no workflow in the design sends arrives when first awaited
+  - a call succeeds on its first attempt; one with no dispatch edge in the
+    graph (its target unhosted or external) resolves with no attempt; a Nexus
+    operation resolves like an activity, its backing workflow not walked
+  - a timer fires once no run can move: in order of literal durations, or of
+    arming where one is an expression; equal times go to the first armed. The
+    clock advances only while every live timer is literal, so a literal timer
+    armed after an expression timer fires is due against the clock as it then
+    stands
+  - a started run runs to its first wait before its starter goes on
+  - a send by ID reaches the latest running run of its target; a workflow the
+    design signals but never starts is running when first signalled
+  - a chain continues as new once: its successor runs, and the successor's own
+    continue_as_new ends the walk
+  - a walk that passes 10,000 events is an error
+
+```
+twf run <Workflow> <file|dir...> [flags]
+```
+
+### Options
+
+```
+  -h, --help   help for run
 ```
 
 ### SEE ALSO

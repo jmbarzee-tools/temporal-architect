@@ -1,0 +1,31 @@
+# 06 Signal and update arrival: "Each arrival goes to one waiter, in the order
+# the waiters began; one nobody takes stays pending."
+
+workflow Root():
+	detach workflow Peer()
+	signal Peer.Ping("first")
+		id: "peer"
+	signal Peer.Ping("second")
+		id: "peer"
+	signal Peer.Ping("third")
+		id: "peer"
+	close complete
+
+workflow Peer():
+	id_scheme: "peer"
+	signal Ping(n: string):
+		pass
+
+	promise first <- signal Ping
+	await signal Ping -> n
+	await first
+	close complete
+
+worker w:
+	workflow Root
+	workflow Peer
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

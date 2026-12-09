@@ -69,7 +69,7 @@ const (
 	// End is a call attempt, timer or await resolving. With no stmt it is the
 	// server ending a run: outcome timedOut, cancelled or terminated, no
 	// attempt or visit, its lane's endedBy and last event. A recording makes
-	// one; twf run never does, closing a designed run through its own close.
+	// one; twf run makes one only for a run its parent's close terminates.
 	End    Kind = "end"
 	Arrive Kind = "arrive" // a handler runs
 	Occur  Kind = "occur"  // something happens in a host or outside lane

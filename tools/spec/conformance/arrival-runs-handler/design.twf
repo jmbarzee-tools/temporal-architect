@@ -1,0 +1,29 @@
+# 06 Signal and update arrival: "Every arrival of a signal or update runs its
+# handler body, whether or not anything awaits it."
+
+workflow Root():
+	detach workflow Peer()
+	signal Peer.Ping()
+		id: "peer"
+	close complete
+
+workflow Peer():
+	id_scheme: "peer"
+	signal Ping():
+		activity Note()
+
+	await timer(1h)
+	close complete
+
+activity Note():
+	return
+
+worker w:
+	workflow Root
+	workflow Peer
+	activity Note
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

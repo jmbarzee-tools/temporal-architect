@@ -50,7 +50,7 @@ export const Start: Kind = "start";
  * End is a call attempt, timer or await resolving. With no stmt it is the
  * server ending a run: outcome timedOut, cancelled or terminated, no
  * attempt or visit, its lane's endedBy and last event. A recording makes
- * one; twf run never does, closing a designed run through its own close.
+ * one; twf run makes one only for a run its parent's close terminates.
  */
 export const End: Kind = "end";
 export const Arrive: Kind = "arrive";

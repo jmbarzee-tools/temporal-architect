@@ -1,0 +1,27 @@
+# Timers fire in order of their literal durations; where one is an
+# expression, in the order they were armed.
+
+workflow Root(deadline: Time):
+	await one:
+		timer(1h):
+			close fail
+		timer(5m):
+			activity Proceed()
+	await one:
+		timer(deadline - workflow.now()):
+			activity Proceed()
+		timer(1m):
+			close fail
+	close complete
+
+activity Proceed():
+	return
+
+worker w:
+	workflow Root
+	activity Proceed
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

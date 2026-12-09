@@ -1,0 +1,18 @@
+# 06 Close: "A failure that nothing routes fails the run in the main body or a
+# signal handler."
+
+workflow Root():
+	workflow Bad()
+	close complete
+
+workflow Bad():
+	close fail
+
+worker w:
+	workflow Root
+	workflow Bad
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

@@ -1,0 +1,25 @@
+# A send by ID reaches the latest running run of its target.
+
+workflow Root():
+	detach workflow Peer()
+	detach workflow Peer()
+	signal Peer.Ping()
+		id: "peer"
+	close complete
+
+workflow Peer():
+	id_scheme: "peer"
+	signal Ping():
+		pass
+
+	await signal Ping
+	close complete
+
+worker w:
+	workflow Root
+	workflow Peer
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

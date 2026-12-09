@@ -1,0 +1,110 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/10"
+    },
+    {
+      "id": "workflow:Child",
+      "node": "workflow:Child/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Child/2"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › promise child \u003c- workflow Child()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Child/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › promise child \u003c- workflow Child()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Child/1",
+      "lane": "workflow:Child",
+      "kind": "reach",
+      "stmt": "workflow:Child › signal Root.Done()",
+      "edge": {
+        "from": "workflow:Child/worker:w/namespace:n",
+        "to": "workflow:Root/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await signal Done"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "arrive",
+      "stmt": "workflow:Root › signal Done",
+      "visit": [
+        1
+      ],
+      "from": "workflow:Child/1"
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal Done › pass",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await signal Done",
+      "from": "workflow:Child/1"
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await child"
+    },
+    {
+      "id": "workflow:Child/2",
+      "lane": "workflow:Child",
+      "kind": "reach",
+      "stmt": "workflow:Child › close complete"
+    },
+    {
+      "id": "workflow:Root/8",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › promise child \u003c- workflow Child()",
+      "attempt": 1,
+      "from": "workflow:Child/2"
+    },
+    {
+      "id": "workflow:Root/9",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await child"
+    },
+    {
+      "id": "workflow:Root/10",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    }
+  ]
+}

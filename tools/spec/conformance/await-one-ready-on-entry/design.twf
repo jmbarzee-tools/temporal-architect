@@ -1,0 +1,22 @@
+# 06 Await One: "A case already ready on entry, a pending arrival included,
+# wins."
+
+workflow Root():
+	promise fetched <- activity Fetch()
+	await one:
+		timer(1h):
+			close fail
+		fetched:
+			close complete
+
+activity Fetch():
+	return
+
+worker w:
+	workflow Root
+	activity Fetch
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

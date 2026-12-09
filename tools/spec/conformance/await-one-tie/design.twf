@@ -1,0 +1,27 @@
+# 06 Await One: "Whenever more than one case is ready as the workflow resumes,
+# on entry or later, the first listed wins."
+
+workflow Root():
+	promise a <- activity FetchA()
+	promise b <- activity FetchB()
+	await one:
+		b:
+			close complete
+		a:
+			close fail
+
+activity FetchA():
+	return
+
+activity FetchB():
+	return
+
+worker w:
+	workflow Root
+	activity FetchA
+	activity FetchB
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

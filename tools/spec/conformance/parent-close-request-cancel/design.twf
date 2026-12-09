@@ -1,0 +1,32 @@
+# 06 Cancellation: "A cancellation request (from a client, or a parent closing
+# under REQUEST_CANCEL) fails the yielding statement the run waits at … with
+# cancelled, and asks every activity, timer, child workflow and Nexus call the
+# run has in flight to cancel … Unrouted, the failure closes the run
+# cancelled."
+
+workflow Root():
+	await all:
+		workflow Slow()
+			options:
+				parent_close_policy: REQUEST_CANCEL
+		workflow Bad()
+	close complete
+
+workflow Slow():
+	promise later <- timer(2h)
+	await timer(1h)
+	await later
+	close complete
+
+workflow Bad():
+	close fail
+
+worker w:
+	workflow Root
+	workflow Slow
+	workflow Bad
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

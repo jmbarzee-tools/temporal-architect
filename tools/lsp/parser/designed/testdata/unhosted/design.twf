@@ -1,0 +1,12 @@
+# A call the graph has no dispatch edge for resolves with no attempt.
+
+workflow Root():
+	activity Fetch()
+	workflow Child()
+	close complete
+
+workflow Child():
+	close complete
+
+activity Fetch():
+	return
