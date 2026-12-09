@@ -19,7 +19,7 @@ import (
 // paths (files or directories, read from the local filesystem) or inline
 // source — exactly one.
 type filesInput struct {
-	Paths  []string `json:"paths,omitempty" jsonschema:"One or more .twf files or directories to analyze (a directory expands to the .twf files beneath it), resolved on the local filesystem where this server runs. Provide this or source, not both."`
+	Paths  []string `json:"paths,omitempty" jsonschema:"One or more .twf or .twfp files or directories to analyze (a directory expands to the .twf and .twfp files beneath it), resolved on the local filesystem where this server runs. Provide this or source, not both."`
 	Source *string  `json:"source,omitempty" jsonschema:"Inline TWF source to analyze instead of reading from disk (e.g. an unsaved editor buffer), checked as a file outside any module: a package clause is PACKAGE_OUTSIDE_MODULE, so pass paths for a packaged design. Provide this or paths, not both."`
 }
 
@@ -84,7 +84,7 @@ func registerTools(s *mcp.Server) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "twf_check",
 		Title:       "Check TWF files",
-		Description: "Parse and resolve one or more .twf files or directories and return the diagnostics envelope (summary + diagnostics, no payload). The grammar/semantics gate to run after every .twf edit.",
+		Description: "Parse and resolve one or more .twf or .twfp files or directories and return the diagnostics envelope (summary + diagnostics, no payload). The grammar/semantics gate to run after every .twf or .twfp edit.",
 		Annotations: readOnly,
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in filesInput) (*mcp.CallToolResult, any, error) {
 		return jsonResult(buildCheck(in))

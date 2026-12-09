@@ -19,11 +19,14 @@ any number per file.
   an import. Two paths with one name in a package are `PATH_DUPLICATE`, at both.
 - The natural home of a path is the package of the run's root workflow. A library ships paths for
   its own workflows in its own package.
-- `compose Other` (or `compose pkg.Other`) takes another path's answers first, so the composing
-  path's own answers override them. A composed path's package must be in the run
-  (`PATH_COMPOSE_EXTERNAL`); a path may not compose itself (`PATH_COMPOSE_CYCLE`).
+- Its imports resolve as a `.twf`'s do, and an import only a path names is used.
+- `compose Other` (or `compose pkg.Other`) takes another path's answers. The composing path's own
+  answer to a choice overrides a composed one, whatever their scopes. A composed path's package
+  must be in the run (`PATH_COMPOSE_EXTERNAL`), a package holding only `.twfp` files included; a
+  path may not compose itself (`PATH_COMPOSE_CYCLE`).
 - Only diagnostics reach the wire: `twf parse` and `twf graph` print nothing of a path, `twf check`
-  reports its diagnostics, `twf run --path` takes it.
+  reports its diagnostics, `twf run --path` takes it. An error in a `.twfp` fails only a run along
+  a path of that file.
 
 Two turns of an agent, the user's prompt between them: the first calls one tool, the second
 answers at once. The sandbox's choices come from its own package's path.
@@ -50,11 +53,14 @@ A path's lines are lanes:
 
 - `workflow Name` or `workflow pkg.Name` answers the choices of every run of that workflow, named
   as a design names it: bare in the path's own package, qualified through an import otherwise,
-  whatever namespace the workflow runs in.
-- A lane whose workflow is outside the run (its package not loaded) or undefined is **unchecked**:
-  it is a participant outside the design, and nothing under it is resolved or answered.
-- `outside Name` declares a participant outside the design, lane `outside:Name`. Its events are
-  `occur` lines written where they happen (below).
+  whatever namespace the workflow runs in. A lane is one of three cases:
+  - its workflow is in the run: its lines are checked and answered;
+  - its qualifier is an import whose package is not in the run: the lane is external, contributes
+    nothing, and lines under it are reported once (`PATH_EXTERNAL_LANE`, a warning);
+  - its qualifier is no import, or its package in the run defines no such workflow:
+    `PATH_UNDEFINED_LANE`.
+- `outside Name` declares a participant outside the design, lane `outside:Name`. Its events exist
+  only as `occur` lines, each anchored to a statement of a checked lane (below).
 
 ## Selectors and answers
 
@@ -73,14 +79,19 @@ whitespace. Siblings sharing a head are told apart by `@n`, their rank from 1.
 | `for …: n` | the loop runs n passes, 0 included |
 | `pass n, m:` under a `for` | scopes the lines under it to those passes |
 | `arrives Input at pass n` under a `for` | outside input `Input` arrives as pass n begins |
-| `occur Lane "what"` under any head | an event of `outside Lane`, right after that statement's first event in the pass |
+| `occur Lane "what"` under any head | an event of `outside Lane`, after the statement's anchor in the pass |
 | `attempt n: reason` | reserved for a call's outcome; a syntax error until it is answered |
 
 - Any other head only descends. A head the design does not have is `PATH_STALE_HEAD`, naming the
   deepest ancestor that still resolves; a bare head siblings share is `PATH_AMBIGUOUS_HEAD`. An
   answer its statement cannot take is `PATH_MISPLACED_ANSWER`.
-- Of the answers to one choice whose passes hold, the innermost scope wins; among equal scopes,
-  the later line.
+- Of the answers to one choice whose passes hold, the path's own beat those it composes; among
+  its own, the innermost scope wins, then the later line.
+- An `occur`'s anchor is a call's `start`, after its dispatch (its end, when it has no dispatch
+  edge); under any other statement, that statement's first event. An `occur` follows its anchor;
+  nothing yet orders a workflow event after an outside one.
+- A run the path answers for that it leaves open, waiting at a race or an arrival it never
+  satisfies, is `PATH_RUN_INCOMPLETE`, a warning from `twf run --path`.
 - An input a lane schedules with `arrives` arrives only where the path says; every other outside
   input keeps its default.
 
