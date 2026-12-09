@@ -23,21 +23,26 @@ func New() *cobra.Command {
 design alone, and print the payload (ast, parserGraph, diagnostics) with its
 execution filled. <Workflow> is Name, or pkg.Name where names collide.
 
-The spec decides what it states. Every choice the design leaves to input takes
-a default:
+The spec decides what it states. Every choice the design leaves to input, and
+every order it has no time for, takes a default:
   - an if is not taken; a switch takes its else
   - a loop runs one pass, then leaves along its condition or its first break;
     a for: with neither holds its run there
-  - among await one cases ready together, the first listed wins
+  - among await one cases the spec leaves tied, the first listed wins, whatever
+    its kind: outside input arrives only for that case, and an inline call case
+    completes only once nothing else can move
   - an input no workflow in the design sends arrives when first awaited
   - a call succeeds on its first attempt; one with no dispatch edge in the
-    graph (its target unhosted or external) resolves with no attempt
-
-With no time in the design, an order is fixed too: every run moves before a
-timer fires, the earliest armed first; a started run runs to its first wait
-before its starter goes on; a send reaches the latest running run of its
-target, and a workflow the design signals but never starts is running when
-first signalled; close continue_as_new ends the walk of its chain.`,
+    graph (its target unhosted or external) resolves with no attempt; a Nexus
+    operation resolves like an activity, its backing workflow not walked
+  - a timer fires once no run can move: in order of literal durations, or of
+    arming where one is an expression; equal times go to the first armed
+  - a started run runs to its first wait before its starter goes on
+  - a send by ID reaches the latest running run of its target; a workflow the
+    design signals but never starts is running when first signalled
+  - a chain continues as new once: its successor runs, and the successor's own
+    continue_as_new ends the walk
+  - a walk that passes 10,000 events is an error`,
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return cmdutil.CodeToErr(run(args[0], args[1:]))
