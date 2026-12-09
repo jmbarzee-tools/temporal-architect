@@ -121,7 +121,7 @@ func watchModuleFiles(context *glsp.Context) {
 			ID:     "twf-mod-watch",
 			Method: string(protocol.MethodWorkspaceDidChangeWatchedFiles),
 			RegisterOptions: protocol.DidChangeWatchedFilesRegistrationOptions{
-				Watchers: []protocol.FileSystemWatcher{{GlobPattern: "**/twf.mod"}, {GlobPattern: "**/*.twf"}},
+				Watchers: []protocol.FileSystemWatcher{{GlobPattern: "**/twf.mod"}, {GlobPattern: "**/*.twf"}, {GlobPattern: "**/*.twfp"}},
 			},
 		}},
 	}, nil)

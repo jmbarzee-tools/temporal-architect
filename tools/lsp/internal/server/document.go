@@ -10,6 +10,7 @@ import (
 
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/parser"
+	pathsfile "github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/resolver"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/validator"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/pipeline"
@@ -66,9 +67,16 @@ func (d *Document) analyze(folders []string, overlays map[string]string, runs ma
 	d.ResolveErrs = nil
 	d.ValidateErrs = nil
 
-	f, errs := parser.ParseFileAll(d.Content)
+	paths := strings.HasSuffix(d.URI, ".twfp") // a path file: its header is its AST
+	var f *ast.File
+	if paths {
+		var pf *pathsfile.File
+		pf, d.ParseErrs = pathsfile.Parse(d.Content)
+		f = pf.Header
+	} else {
+		f, d.ParseErrs = parser.ParseFileAll(d.Content)
+	}
 	d.File = f
-	d.ParseErrs = errs
 
 	// The isolated AST is stamped as the merged run stamps it: a `file:`
 	// buffer in a module gets its package's import path, so even resolved
@@ -97,7 +105,11 @@ func (d *Document) analyze(folders []string, overlays map[string]string, runs ma
 	}
 
 	if bufPath == "" {
-		if res, err := pipeline.ParseSources(pipeline.Request{Virtual: []pipeline.Source{{Name: "input.twf", Content: d.Content}}}); err == nil {
+		name := "input.twf"
+		if paths {
+			name += "p"
+		}
+		if res, err := pipeline.ParseSources(pipeline.Request{Virtual: []pipeline.Source{{Name: name, Content: d.Content}}}); err == nil {
 			d.ResolveErrs, d.ValidateErrs = res.ResolveErrs, res.ValidateErrs
 		}
 		return
@@ -113,7 +125,7 @@ func (d *Document) analyze(folders []string, overlays map[string]string, runs ma
 	inputs = append(inputs, pipeline.Input{Path: filepath.Dir(canon), Kind: pipeline.Dir})
 	// The directory reaches the buffer unless a walk skips its name; only then
 	// does the buffer need its own input, so buffers of one directory share a run.
-	if name := filepath.Base(canon); strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || !strings.HasSuffix(name, ".twf") {
+	if name := filepath.Base(canon); strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || !strings.HasSuffix(name, ".twf") && !strings.HasSuffix(name, ".twfp") {
 		inputs = append(inputs, pipeline.Input{Path: canon, Kind: pipeline.File})
 	}
 

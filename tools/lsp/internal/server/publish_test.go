@@ -465,3 +465,19 @@ func TestUntitledBufferMatchesInlineSource(t *testing.T) {
 		})
 	}
 }
+
+// TestPublishPathFile: an open .twfp publishes its own parse errors and the
+// stale heads its paths name, checked against its package's design.
+func TestPublishPathFile(t *testing.T) {
+	dir := t.TempDir()
+	writeModule(t, dir, "example.com/m")
+	writeTWF(t, dir, "a/x.twf", "package a\n\nworkflow A(c: C):\n\tif (c):\n\t\tclose complete\n\tclose complete\n")
+	text := "package a\n\npath P\n\tworkflow A\n\t\tif (d)\n\tnonsense\n"
+	_, uri := writeTWF(t, dir, "a/x.twfp", text)
+
+	store := NewDocumentStore()
+	store.SetFolders([]string{dir})
+	p := published{}
+	p.open(t, store, uri, text)
+	wantCodes(t, p, "a stale head and a stray line", uri, "6:SYNTAX", "5:PATH_STALE_HEAD")
+}
