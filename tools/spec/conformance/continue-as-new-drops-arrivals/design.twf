@@ -7,6 +7,9 @@ workflow Root():
 		id: "peer"
 	signal Peer.Ping("second")
 		id: "peer"
+	await timer(2h)
+	signal Peer.Ping("third")
+		id: "peer"
 	close complete
 
 workflow Peer():
