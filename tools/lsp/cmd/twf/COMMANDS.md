@@ -322,7 +322,10 @@ every order it has no time for, takes a default:
     graph (its target unhosted or external) resolves with no attempt; a Nexus
     operation resolves like an activity, its backing workflow not walked
   - a timer fires once no run can move: in order of literal durations, or of
-    arming where one is an expression; equal times go to the first armed
+    arming where one is an expression; equal times go to the first armed. The
+    clock advances only while every live timer is literal, so a literal timer
+    armed after an expression timer fires is due against the clock as it then
+    stands
   - a started run runs to its first wait before its starter goes on
   - a send by ID reaches the latest running run of its target; a workflow the
     design signals but never starts is running when first signalled
