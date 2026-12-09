@@ -408,8 +408,8 @@ The complete list of `kind` + `code` combinations:
   path, so no continue-as-new either
 - `PROMISE_NEVER_AWAITED` (warning) — a promise no await, race or signal send
   takes after its binding
-- `CONDITION_UNPAIRED` — a condition awaited and never set (error), or set and
-  never awaited (warning)
+- `CONDITION_UNPAIRED` — a condition awaited and never set (error), or declared
+  and never awaited (warning)
 - `WORKER_DUPLICATE_TYPE_NAME`
 - `WORKER_MULTI_SDK`, `IMPL_NOT_FOUND` (warnings), `CROSS_SDK_CALL` (hint) —
   `@sdk` annotations

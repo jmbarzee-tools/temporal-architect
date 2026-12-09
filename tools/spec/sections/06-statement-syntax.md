@@ -212,7 +212,7 @@ path             ::= IDENT ('.' IDENT)*
 Sends a signal to another running workflow. The head is a **workflow type**, addressed by the
 indented `id:` (and optional `run_id:`) lines below the send, or a **handle** — a workflow-bound
 `promise` — which takes no address. The trailing IDENT names a signal the target workflow declares.
-Addressing forms and their semantics are in [Cross-Workflow Signals](./13-cross-workflow-signals.md).
+Addressing forms and their semantics are in [Cross-Workflow Signals](./13-cross-workflow-signals.md); a send to a run that is not running fails as [there](./13-cross-workflow-signals.md#send-to-a-run-that-is-not-running) says.
 
 ```twf
 signal ShipItem.Shipped(event.tracking)
@@ -323,7 +323,7 @@ await clusterStarted
 
 ### Signal and update arrival
 
-Every arrival of a signal or update runs its handler body, whether or not anything awaits it. When the handler returns, or at once for a signal without one, the arrival is **pending**. A waiter — `await signal X`, `await update X`, a signal or update case, `promise p <- signal X` or `<- update X` — takes the oldest pending arrival of X and binds its parameters with `->`; with none pending it waits for the next. Each arrival goes to one waiter, in the order the waiters began; one nobody takes stays pending. A promise begins waiting at its binding; an `await one` case takes an arrival only if it wins. An update's caller gets its result when the handler returns, not when a waiter takes it. Code after the wait sees current state, which later arrivals' handlers may already have changed; per-arrival data comes from `->`. Arrivals still pending at `close continue_as_new` are dropped; a design passes what it needs as continue-as-new arguments.
+Every arrival of a signal or update runs its handler body, whether or not anything awaits it. A received arrival runs its handler where the body yields (at each `await` and signal send) and at the body's entry: an arrival the run's first workflow task carries, a signal-with-start included, runs its handler before the body's first statement. When the handler returns, or at once for a signal without one, the arrival is **pending**; an update whose handler failed is not, and no waiter takes it. A waiter — `await signal X`, `await update X`, a signal or update case, `promise p <- signal X` or `<- update X` — takes the oldest pending arrival of X and binds its parameters with `->`; with none pending it waits for the next. Each arrival goes to one waiter, in the order the waiters began; one nobody takes stays pending. A promise begins waiting at its binding; an `await one` case takes an arrival only if it wins. An update's caller gets its result when the handler returns, not when a waiter takes it. Code after the wait sees current state, which later arrivals' handlers may already have changed; per-arrival data comes from `->`. Arrivals still pending at `close continue_as_new` are dropped; a design passes what it needs as continue-as-new arguments. A `close` ends the run when Temporal records it, at the end of the workflow task that runs it. An arrival before then, one during the `close` included, runs its handler in that run, and no waiter takes it (at `close continue_as_new` it is dropped like any pending arrival). An arrival after then never reaches that run. A send by ID goes to the run then running under that ID: after `close continue_as_new`, that is the successor, which runs its handler at its body's entry. When no run is running under the ID, as after `close complete` or `close fail`, the send fails at the sender ([Cross-Workflow Signals](./13-cross-workflow-signals.md#send-to-a-run-that-is-not-running)). A send pinned to the closed run's `run_id` always fails at the sender.
 
 ## Await All Block
 
@@ -414,6 +414,7 @@ The case that completes first "wins" the race, its body executes (if present), a
 
 - An **inline** timer case that loses is cancelled. Nothing can reach it after the block, so only history changes.
 - **Inline** activity, child workflow and Nexus cases that lose keep running, since their side effects matter. They end with the workflow run (`close complete`, `close fail`, `close continue_as_new`, or external cancellation); for a child workflow, `parent_close_policy` governs what happens at parent close.
+- The branches of an `await all:` case that loses go as inline cases of the same kind: a timer is cancelled, an activity, child workflow or Nexus call keeps running, a signal or update wait still waiting stops and takes no arrival, and a promise bound inside is untouched. A failed `await all` differs: nothing abandons its branches, so a timer there keeps running too.
 - A promise **bound** with `promise x <- …` is never cancelled by losing a round. It stays awaitable until it resolves or the run ends.
 
 A deadline bound once survives every round it loses:
@@ -487,7 +488,11 @@ Terminates workflow execution with an explicit exit state. Only valid in workflo
 
 **Unrouted failure.** A design routes a failure by returning it as a value that it checks. A failure that nothing routes fails the run in the main body or a signal handler. In an update handler it fails that update, and the run goes on.
 
+**Cancellation.** A cancellation request (from a client, or a parent closing under `REQUEST_CANCEL`) fails the yielding statement the run waits at, or its next one, with `cancelled`, and asks every activity, timer, child workflow and Nexus call the run has in flight to cancel, waited on or not. Unrouted, the failure closes the run cancelled. A design may route it as it routes any failure; the body goes on, and the calls it makes from there run uncancelled (an author starts them in the SDK's disconnected or non-cancellable scope).
+
 **Note:** `return` is still valid in queries (which must return values without terminating the workflow) and can be used in workflows for backward compatibility, but `close` is preferred for workflow termination as it makes the intent explicit.
+
+**A workflow body that ends without `close`** completes its run as `close complete` does: `return <expr>` with that result, a bare `return` or its last statement with none. The run ends there. (In a handler, `return` ends only the handler; an update's `return <expr>` is its result.)
 
 ## Return Statement
 
@@ -503,6 +508,8 @@ Used in queries and activities to return values. In workflows, prefer `close` fo
 break_stmt ::= 'break' NEWLINE
 continue_stmt ::= 'continue' NEWLINE
 ```
+
+`break` leaves the nearest enclosing `for`; `continue` starts its next iteration. Both are allowed only inside a `for`, in its body or the blocks nested in it.
 
 ## Assignment
 
