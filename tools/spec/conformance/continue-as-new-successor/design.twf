@@ -1,0 +1,30 @@
+# 01 Runs: "close continue_as_new(args) ends the run and starts its successor,
+# a new run with the same workflow ID … that begins at the top of the body";
+# "A workflow's latest run is its current run, which an address without
+# run_id: reaches"
+
+workflow Root():
+	promise counter <- workflow Counter()
+	await timer(2h)
+	signal counter.Stop()
+	await counter
+	close complete
+
+workflow Counter():
+	signal Stop():
+		pass
+
+	await one:
+		signal Stop:
+			close complete
+		timer(1h):
+			close continue_as_new
+
+worker w:
+	workflow Root
+	workflow Counter
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

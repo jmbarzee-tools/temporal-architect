@@ -34,15 +34,15 @@
     {
       "id": "workflow:Root/4",
       "lane": "workflow:Root",
-      "kind": "end",
-      "stmt": "workflow:Root › await one › activity Fetch()",
-      "attempt": 1
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › timer(1h)"
     },
     {
       "id": "workflow:Root/5",
       "lane": "workflow:Root",
-      "kind": "reach",
-      "stmt": "workflow:Root › await one › timer(1h)"
+      "kind": "end",
+      "stmt": "workflow:Root › await one › activity Fetch()",
+      "attempt": 1
     },
     {
       "id": "workflow:Root/6",

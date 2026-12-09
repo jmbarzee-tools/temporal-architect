@@ -1,24 +1,13 @@
 // Package designed derives a design's execution with no input: the unaided
 // path of one workflow and of every run it reaches, in the execution contract.
 //
-// It walks each run's flow graph. The spec decides what it states: arrivals,
-// the await one tie, losing cases, await all's first failure,
-// parent_close_policy and continue-as-new. Where the design leaves a choice to
-// input, a run takes a default:
-//   - an if is not taken; a switch takes its else
-//   - a loop runs one pass, then leaves along its done edge or its first
-//     break; a for: with neither holds its run there
-//   - among await one cases ready together, the first listed wins
-//   - an input no workflow in the design sends arrives when first awaited
-//   - a call succeeds on its first attempt; one the graph has no dispatch edge
-//     for, its target unhosted or external, resolves with no attempt
+// It walks each run's flow graph. The spec decides what it states; each such
+// rule has a case under tools/spec/conformance. Every choice the design
+// leaves to input takes a default, and an order the spec has no time for is
+// fixed by one; `twf run --help` lists them, each with a case in testdata.
 //
-// The spec has no time, so an order is fixed too: every run moves before a
-// timer fires, the earliest armed first; a run started in the execution runs
-// to its first wait before its starter goes on; a send reaches the latest run
-// of its target, and a run the design signals but never starts is running
-// when first signalled; close continue_as_new ends its chain's walk, its
-// successor being the next pass.
+// A lane ends with an event of its own: its close; the failed end of an
+// unrouted failure; or, under TERMINATE, a stmt-less terminated end.
 //
 // Where the spec is silent the walk takes no behavior: a send to no running
 // run arrives nowhere (#836), a body ending without close leaves its run open
@@ -31,6 +20,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/execution"
@@ -54,7 +44,7 @@ func Of(file *ast.File, g *graph.Graph, root *ast.WorkflowDef) (*execution.Execu
 	e.index(g)
 	r := e.begin(root, e.nodes[e.key(root)], nil)
 	e.drive(r.threads[0])
-	for len(e.events) < most && (e.move() || e.fire()) {
+	for len(e.events) < most && (e.move() || e.settle(true) || e.fire() || e.settle(false)) {
 	}
 	if len(e.events) >= most {
 		return nil, fmt.Errorf("the unaided path of %s does not end within %d events", e.key(root), most)
@@ -73,7 +63,8 @@ type engine struct {
 	started map[*ast.WorkflowDef]bool
 	runs    []*run
 	events  []*event
-	seq     int // the order things begin in: threads, waits, timers
+	seq     int           // the order things begin in: threads, waits, timers
+	now     time.Duration // how long the literal timers fired so far have waited
 }
 
 type edgeAt struct {
@@ -93,6 +84,9 @@ type run struct {
 	visit     []int
 	policy    string // its parent_close_policy; "" from the top
 	result    *event // the end its starter saw
+	follows   *run   // the run it continued as new from, and the run it continued as
+	next      *run
+	started   map[ast.Statement]*run // the latest child each statement started
 	threads   []*thread
 	arrivals  map[string]int // how many of each name have arrived
 	inflight  map[string]int // arrivals of each name whose handler runs
@@ -211,7 +205,7 @@ func (e *engine) edge(r *run, s ast.Statement) *execution.Edge {
 // begin adds a run of def on node, started by the reach by, or from the top.
 func (e *engine) begin(def *ast.WorkflowDef, node string, by *event) *run {
 	r := &run{def: def, key: e.key(def), node: node, flow: e.flows[def], startedBy: by,
-		arrivals: map[string]int{}, inflight: map[string]int{}, pending: map[string][]*arrival{}, conds: map[*ast.ConditionDecl]bool{}, promises: map[*ast.PromiseStmt]*promise{}}
+		arrivals: map[string]int{}, inflight: map[string]int{}, pending: map[string][]*arrival{}, conds: map[*ast.ConditionDecl]bool{}, promises: map[*ast.PromiseStmt]*promise{}, started: map[ast.Statement]*run{}}
 	e.runs = append(e.runs, r)
 	main := r.flow.Bodies()[0]
 	e.spawn(r, main.Entry, ast.BodyWorkflow, nil)
@@ -244,25 +238,61 @@ func (e *engine) move() bool {
 	return false
 }
 
-// fire fires the earliest armed timer any live wait holds; false when none does.
+// fire fires the next timer any live wait holds: the one due first when
+// every such timer's duration is a literal, else the earliest armed; equal
+// times go to the earliest armed, the first listed in one await one. False
+// when none is armed.
 func (e *engine) fire() bool {
-	var first *target
+	var live []*target
 	for _, r := range e.runs {
 		for _, t := range r.threads {
 			if r.closed || t.done || t.wait == nil {
 				continue
 			}
 			for _, x := range t.wait.targets {
-				if x != nil && x.timer > 0 && !x.fired && (first == nil || x.timer < first.timer) {
-					first = x
+				if x.timer > 0 && !x.fired {
+					live = append(live, x)
 				}
 			}
 		}
 	}
-	if first != nil {
-		first.fired = true
+	if len(live) == 0 {
+		return false
 	}
-	return first != nil
+	literal := !slices.ContainsFunc(live, func(x *target) bool { return !x.literal })
+	next := slices.MinFunc(live, func(a, b *target) int {
+		if literal && a.due != b.due {
+			return cmp.Compare(a.due, b.due)
+		}
+		return cmp.Compare(a.timer, b.timer)
+	})
+	next.fired = true
+	if literal {
+		e.now = next.due
+	}
+	return true
+}
+
+// settle completes an await one's inline call case once nothing else can
+// move: with first, only a case listed first among those unresolved.
+func (e *engine) settle(first bool) bool {
+	for _, r := range e.runs {
+		for _, t := range r.threads {
+			if r.closed || t.done || t.wait == nil || t.wait.race == nil {
+				continue
+			}
+			for i, x := range t.wait.targets {
+				if x.call != nil && !x.done {
+					e.complete(t, x)
+					return true
+				}
+				if first && i == 0 {
+					break
+				}
+			}
+		}
+	}
+	return false
 }
 
 // emit appends an event of kind at s to t's run.
@@ -287,8 +317,8 @@ const (
 	terminated
 )
 
-// close ends r at by, and each child it holds under TERMINATE with it. The
-// run that holds r sees it complete or fail.
+// close ends r at by. A child it holds under TERMINATE ends at a stmt-less
+// end of its own; the run that holds r sees it complete or fail.
 func (e *engine) close(r *run, by *event, how ending) {
 	if r.closed {
 		return
@@ -296,11 +326,17 @@ func (e *engine) close(r *run, by *event, how ending) {
 	r.closed, r.endedBy = true, by
 	for _, c := range e.runs {
 		if c.parent == r && !c.closed && c.policy == "TERMINATE" {
-			e.close(c, by, terminated)
+			end := &event{Event: execution.Event{Kind: execution.End, Outcome: execution.Terminated}, run: c}
+			e.events = append(e.events, end)
+			e.close(c, end, terminated)
 		}
 	}
-	p := r.parent
-	if p == nil || p.closed || r.policy == "ABANDON" || how == continued || how == terminated {
+	if how == continued {
+		e.continueAsNew(r)
+		return
+	}
+	p := r.parent.current()
+	if p == nil || p.closed || r.policy == "ABANDON" || how == terminated {
 		return
 	}
 	end := e.add(p, execution.End, r.at, r.visit)
@@ -308,7 +344,35 @@ func (e *engine) close(r *run, by *event, how ending) {
 	if how == failed {
 		end.Outcome = execution.Failed
 	}
-	r.result = end
+	r.first().result = end
+}
+
+// continueAsNew starts r's successor, which its starter holds in r's place
+// and which drops what was pending. A chain continues once: its second
+// continue_as_new ends the walk.
+func (e *engine) continueAsNew(r *run) {
+	if r.follows != nil {
+		return
+	}
+	n := e.begin(r.def, r.node, nil)
+	n.follows, r.next = r, n
+	n.parent, n.at, n.visit, n.policy = r.parent, r.at, r.visit, r.policy
+	e.drive(n.threads[0])
+}
+
+// first is the run r's chain began with; current, the latest run of its chain.
+func (r *run) first() *run {
+	for r.follows != nil {
+		r = r.follows
+	}
+	return r
+}
+
+func (r *run) current() *run {
+	for r != nil && r.next != nil {
+		r = r.next
+	}
+	return r
 }
 
 // assemble names the lanes and events: lanes ranked among their key's in
@@ -319,10 +383,13 @@ func (e *engine) assemble() *execution.Execution {
 		at[ev] = i
 	}
 	start := func(r *run) int {
-		if r.startedBy == nil {
-			return -1
+		switch {
+		case r.startedBy != nil:
+			return at[r.startedBy]
+		case r.follows != nil:
+			return at[r.follows.endedBy]
 		}
-		return at[r.startedBy]
+		return -1
 	}
 	byKey := map[string][]*run{}
 	for _, r := range e.runs {
@@ -356,6 +423,9 @@ func (e *engine) assemble() *execution.Execution {
 		}
 		if r.endedBy != nil {
 			l.EndedBy = r.endedBy.ID
+		}
+		if r.follows != nil {
+			l.Follows = r.follows.id
 		}
 		x.Lanes = append(x.Lanes, l)
 	}

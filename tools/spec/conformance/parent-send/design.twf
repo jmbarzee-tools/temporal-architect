@@ -1,0 +1,24 @@
+# 13 Cross-Workflow Signals: "parent — the sender's parent execution"
+
+workflow Root():
+	signal Done():
+		pass
+
+	promise child <- workflow Child()
+	await signal Done
+	await child
+	close complete
+
+workflow Child():
+	signal Root.Done()
+		id: parent
+	close complete
+
+worker w:
+	workflow Root
+	workflow Child
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

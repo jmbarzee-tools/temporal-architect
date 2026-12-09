@@ -2,24 +2,17 @@
 # running"
 
 workflow Root():
-	promise fetched <- activity Fetch()
 	await one:
-		fetched:
-			await timer(2h)
-		workflow Child():
+		timer(1h):
+			close complete
+		activity Fetch():
 			close fail
-	close complete
-
-workflow Child():
-	await timer(1h)
-	close complete
 
 activity Fetch():
 	return
 
 worker w:
 	workflow Root
-	workflow Child
 	activity Fetch
 
 namespace n:

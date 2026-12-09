@@ -3,13 +3,7 @@
     {
       "id": "workflow:Root",
       "node": "workflow:Root/worker:w/namespace:n",
-      "endedBy": "workflow:Root/11"
-    },
-    {
-      "id": "workflow:Child",
-      "node": "workflow:Child/worker:w/namespace:n",
-      "startedBy": "workflow:Root/5",
-      "endedBy": "workflow:Child/3"
+      "endedBy": "workflow:Root/7"
     }
   ],
   "events": [
@@ -17,7 +11,19 @@
       "id": "workflow:Root/1",
       "lane": "workflow:Root",
       "kind": "reach",
-      "stmt": "workflow:Root › promise fetched \u003c- activity Fetch()",
+      "stmt": "workflow:Root › await one"
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › timer(1h)"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › activity Fetch()",
       "edge": {
         "from": "workflow:Root/worker:w/namespace:n",
         "to": "activity:Fetch/worker:w/namespace:n",
@@ -25,92 +31,30 @@
       }
     },
     {
-      "id": "workflow:Root/2",
-      "lane": "workflow:Root",
-      "kind": "start",
-      "stmt": "workflow:Root › promise fetched \u003c- activity Fetch()",
-      "attempt": 1
-    },
-    {
-      "id": "workflow:Root/3",
-      "lane": "workflow:Root",
-      "kind": "end",
-      "stmt": "workflow:Root › promise fetched \u003c- activity Fetch()",
-      "attempt": 1
-    },
-    {
       "id": "workflow:Root/4",
       "lane": "workflow:Root",
-      "kind": "reach",
-      "stmt": "workflow:Root › await one"
+      "kind": "start",
+      "stmt": "workflow:Root › await one › activity Fetch()",
+      "attempt": 1
     },
     {
       "id": "workflow:Root/5",
       "lane": "workflow:Root",
-      "kind": "reach",
-      "stmt": "workflow:Root › await one › workflow Child()",
-      "edge": {
-        "from": "workflow:Root/worker:w/namespace:n",
-        "to": "workflow:Child/worker:w/namespace:n",
-        "kind": "workflowCall"
-      }
+      "kind": "end",
+      "stmt": "workflow:Root › await one › timer(1h)"
     },
     {
       "id": "workflow:Root/6",
       "lane": "workflow:Root",
-      "kind": "start",
-      "stmt": "workflow:Root › await one › workflow Child()",
+      "kind": "end",
+      "stmt": "workflow:Root › await one › activity Fetch()",
       "attempt": 1
-    },
-    {
-      "id": "workflow:Child/1",
-      "lane": "workflow:Child",
-      "kind": "reach",
-      "stmt": "workflow:Child › await timer(1h)"
     },
     {
       "id": "workflow:Root/7",
       "lane": "workflow:Root",
-      "kind": "end",
-      "stmt": "workflow:Root › await one › fetched"
-    },
-    {
-      "id": "workflow:Root/8",
-      "lane": "workflow:Root",
       "kind": "reach",
-      "stmt": "workflow:Root › await one › fetched › await timer(2h)"
-    },
-    {
-      "id": "workflow:Child/2",
-      "lane": "workflow:Child",
-      "kind": "end",
-      "stmt": "workflow:Child › await timer(1h)"
-    },
-    {
-      "id": "workflow:Child/3",
-      "lane": "workflow:Child",
-      "kind": "reach",
-      "stmt": "workflow:Child › close complete"
-    },
-    {
-      "id": "workflow:Root/9",
-      "lane": "workflow:Root",
-      "kind": "end",
-      "stmt": "workflow:Root › await one › workflow Child()",
-      "attempt": 1,
-      "from": "workflow:Child/3"
-    },
-    {
-      "id": "workflow:Root/10",
-      "lane": "workflow:Root",
-      "kind": "end",
-      "stmt": "workflow:Root › await one › fetched › await timer(2h)"
-    },
-    {
-      "id": "workflow:Root/11",
-      "lane": "workflow:Root",
-      "kind": "reach",
-      "stmt": "workflow:Root › close complete"
+      "stmt": "workflow:Root › await one › timer(1h) › close complete"
     }
   ]
 }

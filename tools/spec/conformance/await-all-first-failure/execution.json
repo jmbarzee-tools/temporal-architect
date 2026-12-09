@@ -9,7 +9,7 @@
       "id": "workflow:Slow",
       "node": "workflow:Slow/worker:w/namespace:n",
       "startedBy": "workflow:Root/2",
-      "endedBy": "workflow:Root/6"
+      "endedBy": "workflow:Slow/2"
     },
     {
       "id": "workflow:Bad",
@@ -81,6 +81,12 @@
       "attempt": 1,
       "outcome": "failed",
       "from": "workflow:Bad/1"
+    },
+    {
+      "id": "workflow:Slow/2",
+      "lane": "workflow:Slow",
+      "kind": "end",
+      "outcome": "terminated"
     }
   ]
 }

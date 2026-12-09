@@ -1,0 +1,23 @@
+# Outside input arrives only for the await one case that wins, the first
+# listed.
+
+workflow Root():
+	signal Approve():
+		pass
+
+	signal Reject():
+		approved = false
+
+	await one:
+		signal Approve:
+			close complete
+		signal Reject:
+			close fail
+
+worker w:
+	workflow Root
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

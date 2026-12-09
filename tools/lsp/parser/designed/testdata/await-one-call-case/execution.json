@@ -1,0 +1,127 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/10"
+    },
+    {
+      "id": "workflow:Peer",
+      "node": "workflow:Peer/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Peer/4"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › detach workflow Peer()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Peer/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › detach workflow Peer()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Peer/1",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await timer(1m)"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › activity Fetch()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "activity:Fetch/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await one › activity Fetch()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Peer/2",
+      "lane": "workflow:Peer",
+      "kind": "end",
+      "stmt": "workflow:Peer › await timer(1m)"
+    },
+    {
+      "id": "workflow:Peer/3",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › signal Root.Go()",
+      "edge": {
+        "from": "workflow:Peer/worker:w/namespace:n",
+        "to": "workflow:Root/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Peer/4",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › close complete"
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "arrive",
+      "stmt": "workflow:Root › signal Go",
+      "visit": [
+        1
+      ],
+      "from": "workflow:Peer/3"
+    },
+    {
+      "id": "workflow:Root/7",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal Go › pass",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:Root/8",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one › signal Go",
+      "from": "workflow:Peer/3"
+    },
+    {
+      "id": "workflow:Root/9",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await one › activity Fetch()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Root/10",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await one › signal Go › close complete"
+    }
+  ]
+}

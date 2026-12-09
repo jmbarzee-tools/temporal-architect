@@ -3,6 +3,7 @@ package designed
 import (
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/effective"
@@ -39,8 +40,12 @@ type wait struct {
 
 // target is one thing a wait can resolve on.
 type target struct {
-	done    bool // a call, resolved at once
-	timer   int  // its arm order; 0 for no timer
+	done    bool          // resolved: a call once it completes
+	call    ast.Statement // an inline call case, and whether it started an attempt
+	attempt bool
+	timer   int           // its arm order; 0 for no timer
+	due     time.Duration // when it fires, for a literal duration
+	literal bool
 	fired   bool
 	signal  string
 	child   *run
@@ -201,8 +206,10 @@ func (e *engine) exec(t *thread) {
 		}
 		e.block(t, s, targets...)
 		t.wait.race = s
-		for _, x := range targets {
-			e.outside(r, x)
+		for _, x := range targets { // only the case that wins takes outside input
+			if e.outside(r, x) {
+				break
+			}
 		}
 	case *ast.CloseStmt:
 		reach := e.emit(t, execution.Reach, s)
@@ -288,6 +295,7 @@ func (e *engine) child(t *thread, s ast.Statement, reach *event, def *ast.Workfl
 	e.emit(t, execution.Start, s).Attempt = 1
 	c := e.begin(def, reach.Edge.To, reach)
 	c.parent, c.at, c.visit, c.policy = t.run, s, t.visit(e, s), "TERMINATE"
+	t.run.started[s] = c
 	if opts, ok := effective.Of(s); ok && opts["parent_close_policy"].OptionEntry != nil {
 		c.policy = opts["parent_close_policy"].Value
 	}
@@ -295,18 +303,26 @@ func (e *engine) child(t *thread, s ast.Statement, reach *event, def *ast.Workfl
 	return c
 }
 
-// send delivers s's signal to the latest run of its target still running; a
+// send delivers s's signal: through a handle to the child it holds, to the
+// sender's parent, or by ID to the latest running run of its target, where a
 // target the design never starts is running from the top when first signalled.
 func (e *engine) send(t *thread, s *ast.SignalSendStmt, reach *event) {
 	def := s.Target()
 	var to *run
-	for _, c := range slices.Backward(e.runs) {
-		if !c.closed && (reach.Edge != nil && c.node == reach.Edge.To || reach.Edge == nil && c.def == def) {
-			to = c
-			break
+	switch {
+	case s.Head.Kind == ast.SendHeadHandle:
+		to = t.run.started[s.Head.Handle.Resolved].current()
+	case s.Head.Address != nil && s.Head.Address.ID.Kind == ast.IDParent:
+		to = t.run.parent.current()
+	default:
+		for _, c := range slices.Backward(e.runs) {
+			if !c.closed && (reach.Edge != nil && c.node == reach.Edge.To || reach.Edge == nil && c.def == def) {
+				to = c
+				break
+			}
 		}
 	}
-	if to == nil && def != nil && !e.started[def] {
+	if to == nil && def != nil && !e.started[def] && s.Head.Kind == ast.SendHeadType {
 		node := e.nodes[e.key(def)]
 		if reach.Edge != nil {
 			node = reach.Edge.To
@@ -345,14 +361,17 @@ func (e *engine) deliver(r *run, key string, from *event) {
 	e.spawn(r, b.Entry, b.Context, []int{r.arrivals[key]}).arrival = &arrival{key, b.Owner.(ast.Statement), from}
 }
 
-// outside delivers the input x waits on when no workflow in the design sends
-// it and none is pending or on its way.
-func (e *engine) outside(r *run, x *target) {
+// outside reports whether x waits on input no workflow in the design sends,
+// and delivers it when none is pending or on its way.
+func (e *engine) outside(r *run, x *target) bool {
 	name, signal := strings.CutPrefix(x.signal, "signal ")
-	if x.signal == "" || signal && e.sent[r.def][name] || len(r.pending[x.signal]) > 0 || r.inflight[x.signal] > 0 {
-		return
+	if x.signal == "" || signal && e.sent[r.def][name] {
+		return false
 	}
-	e.deliver(r, x.signal, nil)
+	if len(r.pending[x.signal]) == 0 && r.inflight[x.signal] == 0 {
+		e.deliver(r, x.signal, nil)
+	}
+	return true
 }
 
 // arm starts what s waits on through target: a timer, a call, a run, or a
@@ -364,10 +383,21 @@ func (e *engine) arm(t *thread, s ast.Statement, on ast.AsyncTarget, always bool
 	case *ast.TimerTarget:
 		e.emit(t, execution.Reach, s)
 		e.seq++
-		return &target{timer: e.seq}
+		x := &target{timer: e.seq}
+		if d, ok := duration(tg.Duration); ok {
+			x.due, x.literal = e.now+d, true
+		}
+		return x
 	case *ast.ActivityTarget, *ast.NexusTarget:
-		e.call(t, s, false)
-		return nil
+		if always {
+			e.call(t, s, false)
+			return nil
+		}
+		reach := e.dispatch(t, s) // an inline case completes once nothing else can move
+		if reach.Edge != nil {
+			e.emit(t, execution.Start, s).Attempt = 1
+		}
+		return &target{call: s, attempt: reach.Edge != nil}
 	case *ast.WorkflowTarget:
 		if c := e.child(t, s, e.dispatch(t, s), tg.Workflow.Resolved, false); c != nil {
 			return &target{child: c}
@@ -464,6 +494,8 @@ func (e *engine) resolve(t *thread) bool {
 		case i == win:
 		case y.timer > 0 && !y.fired:
 			e.emit(t, execution.End, w.race.Cases[i]).Outcome = execution.Cancelled
+		case y.call != nil && !y.done: // a losing call runs on, and succeeds
+			e.complete(t, y)
 		case y.join != nil:
 			for _, b := range y.join.threads {
 				b.done = true // a losing await all case draws nothing more (#850)
@@ -503,4 +535,24 @@ func (e *engine) fail(t *thread, by *event) {
 			u.done = true // its arrival is never pending (#851)
 		}
 	}
+}
+
+// complete ends the inline call case x of t's await one: its first attempt
+// succeeds, or with none it resolves.
+func (e *engine) complete(t *thread, x *target) {
+	end := e.emit(t, execution.End, x.call)
+	if x.attempt {
+		end.Attempt = 1
+	}
+	x.done = true
+}
+
+// duration reads a literal DURATION, as 30s, 5m, 2h or 1d.
+func duration(s string) (time.Duration, bool) {
+	if n, ok := strings.CutSuffix(s, "d"); ok {
+		d, err := time.ParseDuration(n + "h")
+		return 24 * d, err == nil
+	}
+	d, err := time.ParseDuration(s)
+	return d, err == nil
 }

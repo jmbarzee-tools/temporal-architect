@@ -3,13 +3,18 @@
     {
       "id": "workflow:Root",
       "node": "workflow:Root/worker:w/namespace:n",
-      "endedBy": "workflow:Root/4"
+      "endedBy": "workflow:Root/5"
     },
     {
-      "id": "workflow:Peer",
+      "id": "workflow:Peer @1",
       "node": "workflow:Peer/worker:w/namespace:n",
       "startedBy": "workflow:Root/1",
-      "endedBy": "workflow:Peer/5"
+      "endedBy": "workflow:Peer @1/9"
+    },
+    {
+      "id": "workflow:Peer @2",
+      "node": "workflow:Peer/worker:w/namespace:n",
+      "follows": "workflow:Peer @1"
     }
   ],
   "events": [
@@ -32,8 +37,8 @@
       "attempt": 1
     },
     {
-      "id": "workflow:Peer/1",
-      "lane": "workflow:Peer",
+      "id": "workflow:Peer @1/1",
+      "lane": "workflow:Peer @1",
       "kind": "reach",
       "stmt": "workflow:Peer › await timer(1h)"
     },
@@ -41,7 +46,7 @@
       "id": "workflow:Root/3",
       "lane": "workflow:Root",
       "kind": "reach",
-      "stmt": "workflow:Root › signal Peer.Ping()",
+      "stmt": "workflow:Root › signal Peer.Ping(\"first\")",
       "edge": {
         "from": "workflow:Root/worker:w/namespace:n",
         "to": "workflow:Peer/worker:w/namespace:n",
@@ -52,11 +57,22 @@
       "id": "workflow:Root/4",
       "lane": "workflow:Root",
       "kind": "reach",
+      "stmt": "workflow:Root › signal Peer.Ping(\"second\")",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Peer/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
       "stmt": "workflow:Root › close complete"
     },
     {
-      "id": "workflow:Peer/2",
-      "lane": "workflow:Peer",
+      "id": "workflow:Peer @1/2",
+      "lane": "workflow:Peer @1",
       "kind": "arrive",
       "stmt": "workflow:Peer › signal Ping",
       "visit": [
@@ -65,8 +81,8 @@
       "from": "workflow:Root/3"
     },
     {
-      "id": "workflow:Peer/3",
-      "lane": "workflow:Peer",
+      "id": "workflow:Peer @1/3",
+      "lane": "workflow:Peer @1",
       "kind": "reach",
       "stmt": "workflow:Peer › signal Ping › pass",
       "visit": [
@@ -74,16 +90,66 @@
       ]
     },
     {
-      "id": "workflow:Peer/4",
-      "lane": "workflow:Peer",
+      "id": "workflow:Peer @1/4",
+      "lane": "workflow:Peer @1",
+      "kind": "arrive",
+      "stmt": "workflow:Peer › signal Ping",
+      "visit": [
+        2
+      ],
+      "from": "workflow:Root/4"
+    },
+    {
+      "id": "workflow:Peer @1/5",
+      "lane": "workflow:Peer @1",
+      "kind": "reach",
+      "stmt": "workflow:Peer › signal Ping › pass",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:Peer @1/6",
+      "lane": "workflow:Peer @1",
       "kind": "end",
       "stmt": "workflow:Peer › await timer(1h)"
     },
     {
-      "id": "workflow:Peer/5",
-      "lane": "workflow:Peer",
+      "id": "workflow:Peer @1/7",
+      "lane": "workflow:Peer @1",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n"
+    },
+    {
+      "id": "workflow:Peer @1/8",
+      "lane": "workflow:Peer @1",
+      "kind": "end",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n",
+      "from": "workflow:Root/3"
+    },
+    {
+      "id": "workflow:Peer @1/9",
+      "lane": "workflow:Peer @1",
       "kind": "reach",
       "stmt": "workflow:Peer › close continue_as_new"
+    },
+    {
+      "id": "workflow:Peer @2/1",
+      "lane": "workflow:Peer @2",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await timer(1h)"
+    },
+    {
+      "id": "workflow:Peer @2/2",
+      "lane": "workflow:Peer @2",
+      "kind": "end",
+      "stmt": "workflow:Peer › await timer(1h)"
+    },
+    {
+      "id": "workflow:Peer @2/3",
+      "lane": "workflow:Peer @2",
+      "kind": "reach",
+      "stmt": "workflow:Peer › await signal Ping -\u003e n"
     }
   ]
 }

@@ -1,0 +1,33 @@
+# An inline call case completes once nothing else can move, so it does not
+# beat a case listed before it.
+
+workflow Root():
+	id_scheme: "root"
+	signal Go():
+		pass
+
+	detach workflow Peer()
+	await one:
+		signal Go:
+			close complete
+		activity Fetch():
+			close fail
+
+workflow Peer():
+	await timer(1m)
+	signal Root.Go()
+		id: "root"
+	close complete
+
+activity Fetch():
+	return
+
+worker w:
+	workflow Root
+	workflow Peer
+	activity Fetch
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"
