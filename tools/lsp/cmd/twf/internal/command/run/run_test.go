@@ -1,7 +1,11 @@
 package run_test
 
 import (
+	"bytes"
 	"encoding/json"
+	"flag"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -13,6 +17,8 @@ import (
 )
 
 const design = "../../../../../parser/designed/testdata/signalled-never-started"
+
+var update = flag.Bool("update", false, "rewrite testdata/*.execution.json")
 
 func runRun(args ...string) (string, int) {
 	root := &cobra.Command{Use: "twf"}
@@ -46,5 +52,47 @@ func TestRun_Fails(t *testing.T) {
 		if _, code := runRun(args...); code == 0 {
 			t.Errorf("run %v: exit code 0, want non-zero", args)
 		}
+	}
+}
+
+// Each reference design's committed path reproduces its run:
+// testdata/<design>.execution.json.
+func TestRun_ReferencePaths(t *testing.T) {
+	for design, args := range map[string][]string{
+		"agent-sandbox": {"Agent", "--path", "agent.TwoTurns"},
+		"spot-training": {"Training", "--path", "training.OneJob"},
+	} {
+		t.Run(design, func(t *testing.T) {
+			out, code := runRun(append(args, "../../../../../../visualizer/src/tree/designs/"+design)...)
+			if code != 0 {
+				t.Fatalf("exit code = %d, want 0", code)
+			}
+			var p struct {
+				Execution *execution.Execution `json:"execution"`
+			}
+			if err := json.Unmarshal([]byte(out), &p); err != nil {
+				t.Fatalf("unmarshal: %v\n%s", err, out)
+			}
+			for _, err := range execution.Check(p.Execution) {
+				t.Error(err)
+			}
+			got, _ := json.MarshalIndent(p.Execution, "", "  ")
+			got = append(got, '\n')
+			golden := filepath.Join("testdata", design+".execution.json")
+			if *update {
+				if err := os.WriteFile(golden, got, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if want, err := os.ReadFile(golden); err != nil || !bytes.Equal(got, want) {
+				t.Errorf("execution differs from %s (go test -update rewrites it): %v", golden, err)
+			}
+		})
+	}
+}
+
+func TestRun_UnknownPath(t *testing.T) {
+	if _, code := runRun("Root", "--path", "Nope", design); code == 0 {
+		t.Error("exit code 0, want non-zero for a path no input holds")
 	}
 }

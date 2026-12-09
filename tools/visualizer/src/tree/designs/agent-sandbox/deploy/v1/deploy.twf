@@ -1,0 +1,23 @@
+# Where the agent-sandbox sample's workflows and activities run: one queue
+# each for the agents and the sandboxes, the tool calls with their agent.
+package deploy
+
+import "github.com/jmbarzee/temporal-agent-sandbox/twf/agent/v1"
+import "github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1"
+
+worker agents:
+	workflow agent.Agent
+	activity agent.CallModel
+	activity sandbox.RunTool
+
+worker sandboxes:
+	workflow sandbox.SandboxOrchestrator
+	workflow sandbox.Sandbox
+
+namespace agents:
+	worker agents
+		options:
+			task_queue: "agents"
+	worker sandboxes
+		options:
+			task_queue: "sandboxes"

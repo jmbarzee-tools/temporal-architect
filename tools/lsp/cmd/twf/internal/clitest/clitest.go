@@ -5,6 +5,7 @@
 package clitest
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -25,16 +26,19 @@ func capture(f **os.File, fn func()) (string, error) {
 	}
 	old := *f
 	*f = w
+	out := make(chan []byte)
+	go func() { // drained as written, so output past the pipe's buffer cannot block fn
+		data, _ := io.ReadAll(r)
+		out <- data
+	}()
 
 	fn()
 
 	w.Close()
 	*f = old
-
-	var buf [1 << 20]byte
-	n, _ := r.Read(buf[:])
+	data := <-out
 	r.Close()
-	return string(buf[:n]), nil
+	return string(data), nil
 }
 
 // Testdata returns the absolute path to a file or directory under

@@ -1,0 +1,36 @@
+# One job: host A runs three chunks and is reclaimed in the fourth; the
+# fifth waits while Batch has no capacity, then fails, and a new job runs it.
+package training
+
+path OneJob
+	outside Batch
+	workflow Training
+		if (batchJob == null):
+			activity SubmitBatchJob(job, "training-{job.id}") -> batchJob:
+				occur Batch "SubmitJob"
+				occur Batch "launch instance"
+		for (start < job.totalSteps): 6
+			pass 3:
+				promise chunk <- activity RunTrainingChunk(job, start):
+					occur Batch "spot interruption notice"
+			pass 4:
+				promise chunk <- activity RunTrainingChunk(job, start):
+					occur Batch "instance reclaimed: retry"
+			pass 5:
+				for: 3
+					pass 1:
+						await one:
+							timer(checkEvery):
+								activity CheckBatchJob(batchJob) -> status:
+									occur Batch "DescribeJobs: RUNNABLE"
+					pass 2:
+						await one:
+							timer(checkEvery):
+								activity CheckBatchJob(batchJob) -> status:
+									occur Batch "DescribeJobs: FAILED"
+								if (status.terminal):
+									activity SubmitBatchJob(job, "training-{job.id}") -> batchJob:
+										occur Batch "SubmitJob"
+										occur Batch "launch instance"
+		activity TerminateBatchJob(batchJob):
+			occur Batch "TerminateJob"

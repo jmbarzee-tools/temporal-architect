@@ -1,0 +1,15 @@
+# Two turns, the user's prompt between them: the first calls one tool,
+# the second answers at once.
+package agent
+
+import "github.com/jmbarzee/temporal-agent-sandbox/twf/sandbox/v1"
+
+path TwoTurns
+	compose sandbox.LeasedTwice
+	workflow Agent
+		if (resume == null)
+		for @1: 2
+			pass 2:
+				if (reply.toolCalls == null)
+		for @2:
+			if (reply.toolCalls == null)

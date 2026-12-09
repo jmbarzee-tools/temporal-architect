@@ -11,6 +11,7 @@ workflow Training(job: Job) -> (Result):
 		for:
 			await one:
 				chunk:
+					break
 				timer(checkEvery):
 					activity CheckBatchJob(batchJob) -> status
 					if (status.terminal):

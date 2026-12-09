@@ -1,0 +1,16 @@
+# Where the spot-training sample's workflow and activities run: one queue.
+package deploy
+
+import "github.com/jmbarzee/temporal-spot-training/twf/training/v1"
+
+worker controller:
+	workflow training.Training
+	activity training.SubmitBatchJob
+	activity training.CheckBatchJob
+	activity training.RunTrainingChunk
+	activity training.TerminateBatchJob
+
+namespace training:
+	worker controller
+		options:
+			task_queue: "training"

@@ -1,0 +1,1079 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "node": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+      "endedBy": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/94"
+    },
+    {
+      "id": "outside:Batch"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/1",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › start = 0"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/2",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › if (batchJob == null)"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/3",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › if (batchJob == null) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.SubmitBatchJob/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/1",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        1
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/3"
+      ],
+      "label": "SubmitJob"
+    },
+    {
+      "id": "outside:Batch/2",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        2
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/3"
+      ],
+      "label": "launch instance"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/4",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › if (batchJob == null) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/5",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › if (batchJob == null) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/6",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps)",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/7",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.RunTrainingChunk/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/8",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/9",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/10",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/11",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/12",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/13",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk",
+      "visit": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/14",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        1,
+        1
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/15",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk › break",
+      "visit": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/16",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › start = start + 1000",
+      "visit": [
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/17",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps)",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/18",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        2
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.RunTrainingChunk/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/19",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/20",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/21",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/22",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/23",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/24",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk",
+      "visit": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/25",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        2,
+        1
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/26",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk › break",
+      "visit": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/27",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › start = start + 1000",
+      "visit": [
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/28",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps)",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/29",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        3
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.RunTrainingChunk/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/3",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        3
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/29"
+      ],
+      "label": "spot interruption notice"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/30",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        3
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/31",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        3
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/32",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/33",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/34",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/35",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk",
+      "visit": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/36",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        3,
+        1
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/37",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk › break",
+      "visit": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/38",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › start = start + 1000",
+      "visit": [
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/39",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps)",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/40",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        4
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.RunTrainingChunk/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/4",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        4
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/40"
+      ],
+      "label": "instance reclaimed: retry"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/41",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        4
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/42",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        4
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/43",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/44",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/45",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/46",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk",
+      "visit": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/47",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        4,
+        1
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/48",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk › break",
+      "visit": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/49",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › start = start + 1000",
+      "visit": [
+        4
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/50",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps)",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/51",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        5
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.RunTrainingChunk/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/52",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        5
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/53",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        5
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/54",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/55",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/56",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/57",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/58",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › activity CheckBatchJob(batchJob) -\u003e status",
+      "visit": [
+        5,
+        1
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.CheckBatchJob/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/5",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        5
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/58"
+      ],
+      "label": "DescribeJobs: RUNNABLE"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/59",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › activity CheckBatchJob(batchJob) -\u003e status",
+      "visit": [
+        5,
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/60",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › activity CheckBatchJob(batchJob) -\u003e status",
+      "visit": [
+        5,
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/61",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal)",
+      "visit": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/62",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/63",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/64",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/65",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/66",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › activity CheckBatchJob(batchJob) -\u003e status",
+      "visit": [
+        5,
+        2
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.CheckBatchJob/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/6",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        6
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/66"
+      ],
+      "label": "DescribeJobs: FAILED"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/67",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › activity CheckBatchJob(batchJob) -\u003e status",
+      "visit": [
+        5,
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/68",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › activity CheckBatchJob(batchJob) -\u003e status",
+      "visit": [
+        5,
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/69",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal)",
+      "visit": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/70",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "visit": [
+        5,
+        2
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.SubmitBatchJob/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/7",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        7
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/70"
+      ],
+      "label": "SubmitJob"
+    },
+    {
+      "id": "outside:Batch/8",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        8
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/70"
+      ],
+      "label": "launch instance"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/71",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "visit": [
+        5,
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/72",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "visit": [
+        5,
+        2
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/73",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/74",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/75",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/76",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk",
+      "visit": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/77",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        5,
+        3
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/78",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk › break",
+      "visit": [
+        5,
+        3
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/79",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › start = start + 1000",
+      "visit": [
+        5
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/80",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps)",
+      "visit": [
+        6
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/81",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        6
+      ],
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.RunTrainingChunk/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/82",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        6
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/83",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › promise chunk \u003c- activity RunTrainingChunk(job, start)",
+      "visit": [
+        6
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/84",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for",
+      "visit": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/85",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one",
+      "visit": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/86",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/87",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk",
+      "visit": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/88",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery)",
+      "visit": [
+        6,
+        1
+      ],
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/89",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › chunk › break",
+      "visit": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/90",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › start = start + 1000",
+      "visit": [
+        6
+      ]
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/91",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › activity TerminateBatchJob(batchJob)",
+      "edge": {
+        "from": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/worker:controller/namespace:training",
+        "to": "activity:github.com/jmbarzee/temporal-spot-training/twf/training/v1.TerminateBatchJob/worker:controller/namespace:training",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "outside:Batch/9",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        9
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/91"
+      ],
+      "label": "TerminateJob"
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/92",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › activity TerminateBatchJob(batchJob)",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/93",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "end",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › activity TerminateBatchJob(batchJob)",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/94",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "reach",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › close complete(Result{start})"
+    }
+  ]
+}
