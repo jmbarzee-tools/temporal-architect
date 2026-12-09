@@ -64,7 +64,7 @@ signal orders.ShipItem.Shipped(t)            # qualified head
 
 ## Send to a run that is not running
 
-A send whose target has no running run fails at the sender: a type head's ID names no running run, a pinned `run_id` is not the running one, or a handle's child has closed. It is an unrouted failure of the sending statement, which fails the run or is routed like any other ([Statement Syntax — Close Statement](./06-statement-syntax.md#close-statement)); the sender does not continue as if the signal were delivered.
+A send waits for Temporal to accept it, never for the receiver's handler; it yields while it waits. Temporal refuses a send whose target has no running run: a type head's ID names no running run, a pinned `run_id` is not the running one, or no run of a handle's child is running. The refusal is a failure of the sending statement, surfaced when acceptance returns (an author waits on the SDK's send future or awaited call). The statements after the send do not run first. Like any [failure](./06-statement-syntax.md#close-statement), unrouted it fails the run, or in an update handler that update.
 
 ## Fire-and-forget
 
