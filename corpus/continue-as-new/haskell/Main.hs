@@ -9,8 +9,8 @@ import Proto.Temporal.Api.History.V1.Message (HistoryEvent'Attributes (..))
 import Proto.Temporal.Api.History.V1.Message_Fields qualified as History
 import Proto.Temporal.Api.Workflow.V1.Message_Fields qualified as Workflow
 import Temporal.Client qualified as C
-import Temporal.Common (RunId (..))
 import Temporal.Worker (ConfigM, setNamespace, setTaskQueue)
+import Temporal.Workflow (RunId (..))
 import Test.Hspec
 
 main :: IO ()
