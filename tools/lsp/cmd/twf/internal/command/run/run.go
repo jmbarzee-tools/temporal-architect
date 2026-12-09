@@ -4,6 +4,7 @@ package run
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -63,44 +64,13 @@ for, takes a default:
 }
 
 func run(name, path string, inputs []string) int {
-	p, err := pipeline.Build(inputs)
+	p, warnings, err := Derive(name, path, inputs)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	var along *paths.Path
-	if path != "" {
-		if along, err = p.Paths.Find(path); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			return 1
-		}
-	}
-	var files map[string]bool // an error in a .twfp fails only a run along a path from that file
-	if along != nil {
-		files = along.Files()
-	}
-	failed := false
-	for _, d := range p.Diagnostics {
-		if d.Severity == "error" {
-			fmt.Fprintln(os.Stderr, cmdutil.FormatDiagnostic(d))
-			failed = failed || !strings.HasSuffix(d.Site.File, ".twfp") || files[d.Site.File]
-		}
-	}
-	if failed {
-		return 1
-	}
-	root, err := find(p, name)
-	if err == nil {
-		p.Execution, err = designed.Of(p.AST, p.Graph, root, along)
-	}
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	if along != nil {
-		for _, ev := range designed.Open(p.AST, p.Execution, along) {
-			fmt.Fprintln(os.Stderr, cmdutil.FormatDiagnostic(incomplete(along, ev)))
-		}
+	for _, w := range warnings {
+		fmt.Fprintln(os.Stderr, cmdutil.FormatDiagnostic(w))
 	}
 	data, err := json.MarshalIndent(p, "", "  ")
 	if err != nil {
@@ -109,6 +79,51 @@ func run(name, path string, inputs []string) int {
 	}
 	fmt.Println(string(data))
 	return 0
+}
+
+// Derive builds the design from inputs and derives the execution of workflow
+// name, along the named path when path is not empty. It returns the payload
+// with Execution filled, and the warnings a path that leaves a run open
+// raises, which the payload does not carry. An error in the design, or in a
+// .twfp a path along it reads, is an error whose message lists them.
+func Derive(name, path string, inputs []string) (pipeline.Payload, []pipeline.Diagnostic, error) {
+	p, err := pipeline.Build(inputs)
+	if err != nil {
+		return p, nil, err
+	}
+	var along *paths.Path
+	if path != "" {
+		if along, err = p.Paths.Find(path); err != nil {
+			return p, nil, err
+		}
+	}
+	var files map[string]bool // an error in a .twfp fails only a run along a path from that file
+	if along != nil {
+		files = along.Files()
+	}
+	var failed []string
+	for _, d := range p.Diagnostics {
+		if d.Severity == "error" && (!strings.HasSuffix(d.Site.File, ".twfp") || files[d.Site.File]) {
+			failed = append(failed, cmdutil.FormatDiagnostic(d))
+		}
+	}
+	if len(failed) > 0 {
+		return p, nil, errors.New(strings.Join(failed, "\n"))
+	}
+	root, err := find(p, name)
+	if err == nil {
+		p.Execution, err = designed.Of(p.AST, p.Graph, root, along)
+	}
+	if err != nil {
+		return p, nil, err
+	}
+	var warnings []pipeline.Diagnostic
+	if along != nil {
+		for _, ev := range designed.Open(p.AST, p.Execution, along) {
+			warnings = append(warnings, incomplete(along, ev))
+		}
+	}
+	return p, warnings, nil
 }
 
 // incomplete is the warning that path leaves a run open, waiting at ev.

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/run"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/symbols"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/decompose"
@@ -26,7 +27,7 @@ type filesInput struct {
 // chunksInput extends filesInput with the decomposition knobs of
 // `twf graph chunks`.
 type chunksInput struct {
-	Paths    []string `json:"paths,omitempty" jsonschema:"One or more .twf files or directories to decompose (a directory expands to the .twf files beneath it), resolved on the local filesystem where this server runs. Provide this or source, not both."`
+	Paths    []string `json:"paths,omitempty" jsonschema:"One or more .twf or .twfp files or directories to decompose (a directory expands to the .twf and .twfp files beneath it), resolved on the local filesystem where this server runs. Provide this or source, not both."`
 	Source   *string  `json:"source,omitempty" jsonschema:"Inline TWF source to decompose instead of reading from disk, checked as a file outside any module: a package clause is PACKAGE_OUTSIDE_MODULE, so pass paths for a packaged design. Provide this or paths, not both."`
 	Ceiling  int      `json:"ceiling,omitempty" jsonschema:"Complexity ceiling; chunks above it get ranked soft divisions. 0 (default) emits the hard partition only."`
 	Floor    int      `json:"floor,omitempty" jsonschema:"Complexity floor; chunks below it are flagged too-granular. 0 selects the default, negative disables."`
@@ -36,7 +37,7 @@ type chunksInput struct {
 
 // fmtInput is twf_fmt's filesInput: the same choice, described for formatting.
 type fmtInput struct {
-	Paths  []string `json:"paths,omitempty" jsonschema:"One or more .twf files or directories to format (a directory expands to the .twf files beneath it), resolved on the local filesystem where this server runs. Nothing is written. Provide this or source, not both."`
+	Paths  []string `json:"paths,omitempty" jsonschema:"One or more .twf or .twfp files or directories to format (a directory expands to the .twf and .twfp files beneath it), resolved on the local filesystem where this server runs. Nothing is written. Provide this or source, not both."`
 	Source *string  `json:"source,omitempty" jsonschema:"Inline TWF source to format instead of reading from disk (e.g. an unsaved editor buffer). Provide this or paths, not both."`
 }
 
@@ -63,6 +64,13 @@ func resolveInput(paths []string, src *string) (*ast.File, []pipeline.Diagnostic
 		return pipeline.ParseSource("input.twf", *src)
 	}
 	return pipeline.ParseFiles(paths)
+}
+
+// runInput names the workflow to derive and the design it is derived from.
+type runInput struct {
+	Workflow string   `json:"workflow" jsonschema:"The workflow to derive, Name, or pkg.Name where names collide."`
+	Path     string   `json:"path,omitempty" jsonschema:"A named path from the inputs' .twfp files, Name or pkg.Name; the choices it answers are taken as it says. Empty takes every choice by default."`
+	Inputs   []string `json:"inputs" jsonschema:"One or more .twf or .twfp files or directories (a directory expands to the .twf and .twfp files beneath it), resolved on the local filesystem where this server runs."`
 }
 
 // slugInput selects one spec section by slug.
@@ -93,7 +101,7 @@ func registerTools(s *mcp.Server) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "twf_parse",
 		Title:       "Parse TWF files",
-		Description: "Emit the canonical JSON envelope for one or more .twf files or directories: the AST definitions plus diagnostics and a summary. Use to inspect the full parsed design.",
+		Description: "Emit the canonical JSON envelope for one or more .twf or .twfp files or directories: the AST definitions plus diagnostics and a summary. Use to inspect the full parsed design.",
 		Annotations: readOnly,
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in filesInput) (*mcp.CallToolResult, any, error) {
 		return jsonResult(buildParse(in))
@@ -102,7 +110,7 @@ func registerTools(s *mcp.Server) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "twf_symbols",
 		Title:       "List TWF symbols",
-		Description: "List the workflows, activities, workers, namespaces, and Nexus services defined across one or more .twf files or directories, with their signatures.",
+		Description: "List the workflows, activities, workers, namespaces, and Nexus services defined across one or more .twf or .twfp files or directories, with their signatures.",
 		Annotations: readOnly,
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in filesInput) (*mcp.CallToolResult, any, error) {
 		return jsonResult(buildSymbols(in))
@@ -111,7 +119,7 @@ func registerTools(s *mcp.Server) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "twf_graph",
 		Title:       "Resolved deployment graph",
-		Description: "Emit the resolved deployment graph of one or more .twf files or directories: nodes are runtime deployments, edges are confirmed dispatches between them.",
+		Description: "Emit the resolved deployment graph of one or more .twf or .twfp files or directories: nodes are runtime deployments, edges are confirmed dispatches between them.",
 		Annotations: readOnly,
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in filesInput) (*mcp.CallToolResult, any, error) {
 		return jsonResult(buildGraph(in))
@@ -133,6 +141,17 @@ func registerTools(s *mcp.Server) {
 		Annotations: readOnly,
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in fmtInput) (*mcp.CallToolResult, any, error) {
 		return jsonResult(buildFmt(in))
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:         "twf_run",
+		Title:        "Derive a workflow's execution",
+		Description:  "Derive the execution of one workflow, and of every run it reaches, from the design: unaided, or along a named path from a .twfp file. Returns the payload pipeline payload (ast, parserGraph, diagnostics) with its execution filled, as `twf run` prints it; a path that leaves a run open adds a warning to diagnostics. An error in the design, or in the .twfp a path reads, is a tool error.",
+		Annotations:  readOnly,
+		OutputSchema: runSchema,
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in runInput) (*mcp.CallToolResult, any, error) {
+		p, err := buildRun(in)
+		return nil, p, err
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -335,3 +354,26 @@ func buildFmt(in fmtInput) ([]byte, error) {
 	}
 	return json.MarshalIndent(res, "", "  ")
 }
+
+// buildRun mirrors `twf run`, its path warnings joined to the diagnostics the
+// command prints to stderr.
+func buildRun(in runInput) (pipeline.Payload, error) {
+	p, warnings, err := run.Derive(in.Workflow, in.Path, in.Inputs)
+	p.Diagnostics = append(pipeline.EnsureSlice(p.Diagnostics), warnings...)
+	return p, err
+}
+
+// runSchema is twf_run's output: the payload's top level, whose parts are the
+// wire types of @temporal-architect/wire-types (Go projects no JSON Schema
+// for them; typing each part is #35).
+var runSchema = json.RawMessage(`{
+	"type": "object",
+	"description": "The pipeline payload, as @temporal-architect/wire-types types it, with execution filled.",
+	"properties": {
+		"ast": {"type": "object", "description": "The parsed design."},
+		"parserGraph": {"type": "object", "description": "The resolved deployment graph."},
+		"diagnostics": {"type": "array", "items": {"type": "object"}, "description": "The design's diagnostics, with a warning for each run a path leaves open."},
+		"execution": {"type": "object", "description": "The derived execution of the workflow and every run it reaches."}
+	},
+	"required": ["ast", "diagnostics", "execution"]
+}`)

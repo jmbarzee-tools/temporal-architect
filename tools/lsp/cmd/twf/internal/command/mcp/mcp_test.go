@@ -93,7 +93,7 @@ func TestListTools(t *testing.T) {
 
 	want := []string{
 		"twf_check", "twf_parse", "twf_symbols", "twf_graph",
-		"twf_graph_chunks", "twf_fmt", "twf_spec_list", "twf_spec_get",
+		"twf_graph_chunks", "twf_fmt", "twf_run", "twf_spec_list", "twf_spec_get",
 	}
 	for _, name := range want {
 		if !got[name] {
@@ -532,5 +532,40 @@ func TestInlineSourceMatchesTheCLI(t *testing.T) {
 				t.Errorf("codes = %q, want %q", got, tc.codes)
 			}
 		})
+	}
+}
+
+// TestRun: twf_run returns the payload `twf run` prints, structured, with the
+// execution filled, along a named path too; a missing workflow is a tool
+// error.
+func TestRun(t *testing.T) {
+	cs := connect(t)
+	dir := t.TempDir()
+	for name, src := range map[string]string{
+		"d.twf":  "workflow Root():\n\tsignal Go():\n\t\tpass\n\n\tawait one:\n\t\tsignal Go:\n\t\t\tclose complete\n\t\ttimer(1h):\n\t\t\tclose complete\n\nworker w:\n\tworkflow Root\n\nnamespace n:\n\tworker w\n\t\toptions:\n\t\t\ttask_queue: \"q\"\n",
+		"p.twfp": "path Hold\n\tworkflow Root\n\t\tawait one:\n\t\t\tsignal Go\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	res := callTool(t, cs, "twf_run", map[string]any{"workflow": "Root", "inputs": []string{dir}})
+	var p struct {
+		Execution *struct{} `json:"execution"`
+	}
+	if err := json.Unmarshal([]byte(toolText(t, res)), &p); err != nil || p.Execution == nil {
+		t.Fatalf("no execution in %s (%v)", toolText(t, res), err)
+	}
+	if res.StructuredContent == nil {
+		t.Error("twf_run returned no structured content")
+	}
+
+	res = callTool(t, cs, "twf_run", map[string]any{"workflow": "Root", "path": "Hold", "inputs": []string{dir}})
+	toolText(t, res)
+
+	res = callTool(t, cs, "twf_run", map[string]any{"workflow": "Nope", "inputs": []string{dir}})
+	if !res.IsError {
+		t.Error("an unknown workflow is not a tool error")
 	}
 }

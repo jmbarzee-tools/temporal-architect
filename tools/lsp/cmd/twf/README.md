@@ -81,7 +81,7 @@ go install ./cmd/twf
 
 ### `twf check`
 
-Validate TWF files; a directory expands to the `.twf` files beneath it. Prints
+Validate TWF files; a directory expands to the `.twf` and `.twfp` files beneath it. Prints
 diagnostics to stderr as human-readable text and exits non-zero if any diagnostic has severity `error`. **Text only** — for
 structured diagnostics, use `twf parse` (see below).
 
@@ -525,7 +525,7 @@ Example client config:
 **Tools** are thin wrappers over the same parser pipeline as the CLI, so their
 JSON output is identical to the corresponding subcommand. Each file tool takes
 `paths` — files or directories, resolved on the filesystem where the server
-runs; a directory expands to the `.twf` files beneath it — **or** inline
+runs; a directory expands to the `.twf` and `.twfp` files beneath it — **or** inline
 `source`, checked as a file outside every module (a `package` clause is
 `PACKAGE_OUTSIDE_MODULE`):
 
@@ -536,6 +536,7 @@ runs; a directory expands to the `.twf` files beneath it — **or** inline
 | `twf_symbols` | `twf symbols --json` |
 | `twf_graph` | `twf graph --json` |
 | `twf_graph_chunks` | `twf graph chunks --json` (with `ceiling`/`floor`/`maxDepth`/`by` knobs) |
+| `twf_run` | `twf run`: takes `workflow`, optional `path` and `inputs` (files or directories, no `source`) in place of `paths`; returns the pipeline payload with `execution` filled, its top level typed by an output schema (a path that leaves a run open adds a warning to `diagnostics`) |
 | `twf_fmt` | `twf fmt`, without writing: `{content, changed}` for `source`; `{files: [{path, content}]}` for `paths`, listing only the files that would change |
 | `twf_spec_list` | `twf spec --list` |
 | `twf_spec_get` | `twf spec <slug>` |
