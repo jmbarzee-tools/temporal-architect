@@ -1,0 +1,41 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/orphan",
+      "endedBy": "workflow:Root/5"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › activity Fetch()"
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › activity Fetch()"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › workflow Child()"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › workflow Child()"
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    }
+  ]
+}
