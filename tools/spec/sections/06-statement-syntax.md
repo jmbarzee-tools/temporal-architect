@@ -212,7 +212,7 @@ path             ::= IDENT ('.' IDENT)*
 Sends a signal to another running workflow. The head is a **workflow type**, addressed by the
 indented `id:` (and optional `run_id:`) lines below the send, or a **handle** — a workflow-bound
 `promise` — which takes no address. The trailing IDENT names a signal the target workflow declares.
-Addressing forms and their semantics are in [Cross-Workflow Signals](./13-cross-workflow-signals.md).
+Addressing forms and their semantics are in [Cross-Workflow Signals](./13-cross-workflow-signals.md); a send to a run that is not running fails as [there](./13-cross-workflow-signals.md#send-to-a-run-that-is-not-running) says.
 
 ```twf
 signal ShipItem.Shipped(event.tracking)

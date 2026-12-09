@@ -62,6 +62,10 @@ signal orders.ShipItem.Shipped(t)            # qualified head
 
 **The head is a claim, not the address.** Temporal delivers by ID alone. The type names the scheme the literal is checked against, lets the handler be checked, and draws the graph edge — which is why every ID send names a type.
 
+## Send to a run that is not running
+
+A send whose target has no running run fails at the sender: a type head's ID names no running run, a pinned `run_id` is not the running one, or a handle's child has closed. It is an unrouted failure of the sending statement, which fails the run or is routed like any other ([Statement Syntax — Close Statement](./06-statement-syntax.md#close-statement)); the sender does not continue as if the signal were delivered.
+
 ## Fire-and-forget
 
 Signal send is a statement only — there is no `await` or `promise` form, and it is not an `await one` case. A signal carries no return value, so there is nothing to bind, and the only thing a sender could wait on is *send acceptance* (the server accepting the send / the child having started) — never the receiver's handler running. Modeling that would invite the misreading "the target processed my signal."
