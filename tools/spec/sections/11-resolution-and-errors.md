@@ -170,7 +170,7 @@ Diagnostics for [`.twfp` paths](./16-paths.md), at the path file's line.
 | `PATH_COMPOSE_CYCLE` | a path that composes itself, through any chain | error |
 | `PATH_STALE_HEAD` | a head no statement under its parent has, naming the nearest surviving ancestor | error |
 | `PATH_AMBIGUOUS_HEAD` | a head without `@n` that siblings share | error |
-| `PATH_MISPLACED_ANSWER` | an answer its statement cannot take: `: n` off a `for`; `pass` or `arrives` outside one; `else` outside an `if` or `switch`; an `occur` directly under a lane. Also a head the path reader rejects (an empty head, a rank below 1) | error |
+| `PATH_MISPLACED_ANSWER` | an answer its statement cannot take: `: n` off a `for`; `pass` or `arrives` outside one; `else` outside an `if` or `switch`; an `occur` directly under a lane; an `arrives` past the passes its `for`'s selector counts. Also a head the path reader rejects (an empty head, a rank below 1) | error |
 | `PATH_RUN_INCOMPLETE` | `twf run --path` leaves open a run whose workflow the path answers for, naming the run and the statement it waits at; at the path's header | warning |
 
 ## Examples

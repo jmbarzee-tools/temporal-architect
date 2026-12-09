@@ -26,7 +26,7 @@ any number per file.
   path may not compose itself (`PATH_COMPOSE_CYCLE`).
 - Only diagnostics reach the wire: `twf parse` and `twf graph` print nothing of a path, `twf check`
   reports its diagnostics, `twf run --path` takes it. An error in a `.twfp` fails only a run along
-  a path of that file.
+  a path from that file, its own or one it composes, transitively.
 
 Two turns of an agent, the user's prompt between them: the first calls one tool, the second
 answers at once. The sandbox's choices come from its own package's path.

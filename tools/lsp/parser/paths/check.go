@@ -204,6 +204,7 @@ func (c *checker) flatten(p *Path, along []*Path) {
 			continue
 		}
 		c.flatten(q, along)
+		p.composed = append(p.composed, q)
 		for _, a := range q.Answers {
 			a.Depth++
 			p.Answers = append(p.Answers, a)
@@ -239,7 +240,8 @@ func (c *checker) flatten(p *Path, along []*Path) {
 			continue
 		}
 		w := &walker{checker: c, path: p, wf: wf, outside: outside,
-			def: graph.DefKey(graph.KindWorkflow, ast.QualifiedName(ast.PackageIDOf(wf, c.design), wf.Name))}
+			counts: map[*ast.ForStmt]*int{},
+			def:    graph.DefKey(graph.KindWorkflow, ast.QualifiedName(ast.PackageIDOf(wf, c.design), wf.Name))}
 		w.walk(l.sels, nil, nil, nil)
 	}
 	c.done[p] = true
@@ -252,6 +254,7 @@ type walker struct {
 	wf      *ast.WorkflowDef
 	def     string
 	outside map[string]bool
+	counts  map[*ast.ForStmt]*int // the passes each for's selector writes
 }
 
 func (w *walker) answer(a Answer) { w.path.Answers = append(w.path.Answers, a) }
@@ -280,6 +283,8 @@ func (w *walker) walk(sels []*selector, prefix []stmtid.Segment, at ast.Statemen
 				w.misplaced(s, "`arrives … at pass n` counts the passes of a for, and sits under one")
 			case input == "":
 				w.fail(w.path.file, s.Pos, resolver.ErrPathUndefined, s.input, "%s has no signal or update %s", w.wf.Name, s.input)
+			case w.counts[f] != nil && s.passes[0] > *w.counts[f]:
+				w.misplaced(s, "`arrives %s at pass %d` is past the %d passes the for runs", s.input, s.passes[0], *w.counts[f])
 			default:
 				w.answer(Answer{Kind: Arrive, Stmt: f, Scope: append(slices.Clip(scope), Pass{f, s.passes}), Input: input})
 			}
@@ -334,6 +339,7 @@ func (w *walker) head(s *selector, prefix []stmtid.Segment, at ast.Statement, sc
 	if s.count >= 0 {
 		if f, ok := r.Stmt.(*ast.ForStmt); ok {
 			w.answer(Answer{Kind: Loop, Stmt: f, Scope: scope, Passes: s.count})
+			w.counts[f] = &s.count
 		} else {
 			w.misplaced(s, "`: n` counts a for's passes; %s is not a for", seg.Head)
 		}

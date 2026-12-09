@@ -97,14 +97,16 @@ func TestRun_UnknownPath(t *testing.T) {
 	}
 }
 
-// An error in a .twfp fails a run along a path of that file only; a path
-// that leaves a run open warns.
+// An error in a .twfp fails only a run along a path from that file, its own
+// or one it composes, transitively.
 func TestRun_PathFileErrors(t *testing.T) {
 	dir := t.TempDir()
 	for name, text := range map[string]string{
 		"design.twf": "workflow Root():\n\tsignal Go():\n\t\tpass\n\n\tawait one:\n\t\tsignal Go:\n\t\t\tclose complete\n\t\ttimer(1h):\n\t\t\tclose complete\n\nworker w:\n\tworkflow Root\n\nnamespace n:\n\tworker w\n\t\toptions:\n\t\t\ttask_queue: \"q\"\n",
 		"good.twfp":  "path Wait\n\tworkflow Root\n\t\tawait one:\n\t\t\tsignal Go\n",
 		"bad.twfp":   "path Broken\n\tworkflow Root\n\t\tif (nothing)\n",
+		"mid.twfp":   "path Mid\n\tcompose Broken\n",
+		"top.twfp":   "path Top\n\tcompose Mid\n",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
 			t.Fatal(err)
@@ -117,6 +119,7 @@ func TestRun_PathFileErrors(t *testing.T) {
 		{[]string{"Root", dir}, 0},
 		{[]string{"Root", "--path", "Wait", dir}, 0},
 		{[]string{"Root", "--path", "Broken", dir}, 1},
+		{[]string{"Root", "--path", "Top", dir}, 1},
 	} {
 		if _, code := runRun(c.args...); code != c.code {
 			t.Errorf("run %v: exit code %d, want %d", c.args[:len(c.args)-1], code, c.code)

@@ -75,11 +75,15 @@ func run(name, path string, inputs []string) int {
 			return 1
 		}
 	}
-	failed := false // an error in a .twfp fails only a run along a path of that file
+	var files map[string]bool // an error in a .twfp fails only a run along a path from that file
+	if along != nil {
+		files = along.Files()
+	}
+	failed := false
 	for _, d := range p.Diagnostics {
 		if d.Severity == "error" {
 			fmt.Fprintln(os.Stderr, cmdutil.FormatDiagnostic(d))
-			failed = failed || !strings.HasSuffix(d.Site.File, ".twfp") || along != nil && d.Site.File == along.SourceFile()
+			failed = failed || !strings.HasSuffix(d.Site.File, ".twfp") || files[d.Site.File]
 		}
 	}
 	if failed {

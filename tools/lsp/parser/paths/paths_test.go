@@ -96,8 +96,8 @@ func TestCheck(t *testing.T) {
 			{"b.twfp", "b", "package b\n\nimport \"example.com/m/a\"\n\npath Q\n\tworkflow B\n"},
 		}, []string{"b.twfp:3 UNUSED_IMPORT"}},
 		"stale, ambiguous, misplaced": {[][3]string{
-			{"a.twfp", "a", "package a\n\npath P\n\toutside Batch\n\tworkflow A\n\t\tif (d)\n\t\tx = 1\n\t\tawait one:\n\t\t\tpass 1:\n\t\t\t\ttimer(1h)\n\t\tocc\n\t\tfor:\n\t\t\toccur Bach \"x\"\n\t\t\tarrives Stop at pass 1\n"},
-		}, []string{"a.twfp:6 PATH_STALE_HEAD", "a.twfp:7 PATH_AMBIGUOUS_HEAD", "a.twfp:9 PATH_MISPLACED_ANSWER", "a.twfp:11 PATH_STALE_HEAD", "a.twfp:13 PATH_UNDEFINED", "a.twfp:14 PATH_UNDEFINED"}},
+			{"a.twfp", "a", "package a\n\npath P\n\toutside Batch\n\tworkflow A\n\t\tif (d)\n\t\tx = 1\n\t\tawait one:\n\t\t\tpass 1:\n\t\t\t\ttimer(1h)\n\t\tocc\n\t\tfor:\n\t\t\toccur Bach \"x\"\n\t\t\tarrives Stop at pass 1\n\t\tfor: 2\n\t\t\tarrives Go at pass 3\n"},
+		}, []string{"a.twfp:6 PATH_STALE_HEAD", "a.twfp:7 PATH_AMBIGUOUS_HEAD", "a.twfp:9 PATH_MISPLACED_ANSWER", "a.twfp:11 PATH_STALE_HEAD", "a.twfp:13 PATH_UNDEFINED", "a.twfp:14 PATH_UNDEFINED", "a.twfp:16 PATH_MISPLACED_ANSWER"}},
 		"syntax": {[][3]string{
 			{"a.twfp", "a", "package a\n\nworkflow W():\n\tclose complete\n\npath P\n\tworkflow A\n\t\tfor: x\n\t\tpass 1\n\t\tattempt 1: failed\n\t\tif (c)\n\t\t\tfor\n\tstray\nP2\n"},
 		}, []string{"a.twfp:3 SYNTAX", "a.twfp:8 SYNTAX", "a.twfp:9 SYNTAX", "a.twfp:10 SYNTAX", "a.twfp:11 SYNTAX", "a.twfp:13 SYNTAX", "a.twfp:14 SYNTAX"}},

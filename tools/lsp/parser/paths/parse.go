@@ -36,11 +36,31 @@ type Path struct {
 
 	file     *File
 	composes []ref
+	composed []*Path // what composes resolved to
 	lanes    []*lane
 }
 
 // SourceFile is the file p is declared in.
 func (p *Path) SourceFile() string { return p.file.SourceFile }
+
+// Files are the files p's answers come from: its own and, transitively,
+// those of every path it composes.
+func (p *Path) Files() map[string]bool {
+	files, seen := map[string]bool{}, map[*Path]bool{}
+	var add func(*Path)
+	add = func(q *Path) {
+		if seen[q] {
+			return
+		}
+		seen[q] = true
+		files[q.file.SourceFile] = true
+		for _, c := range q.composed {
+			add(c)
+		}
+	}
+	add(p)
+	return files
+}
 
 // ref is a name as written, `Name` or `q.Name`.
 type ref struct {
