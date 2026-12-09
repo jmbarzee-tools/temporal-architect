@@ -34,6 +34,13 @@
       }
     },
     {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/4",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › if (batchJob == null) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "attempt": 1
+    },
+    {
       "id": "outside:Batch/1",
       "lane": "outside:Batch",
       "kind": "occur",
@@ -41,7 +48,7 @@
         1
       ],
       "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/3"
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/4"
       ],
       "label": "SubmitJob"
     },
@@ -53,16 +60,9 @@
         2
       ],
       "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/3"
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/4"
       ],
       "label": "launch instance"
-    },
-    {
-      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/4",
-      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
-      "kind": "start",
-      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › if (batchJob == null) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
-      "attempt": 1
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/5",
@@ -321,18 +321,6 @@
       }
     },
     {
-      "id": "outside:Batch/3",
-      "lane": "outside:Batch",
-      "kind": "occur",
-      "visit": [
-        3
-      ],
-      "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/29"
-      ],
-      "label": "spot interruption notice"
-    },
-    {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/30",
       "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
       "kind": "start",
@@ -341,6 +329,18 @@
         3
       ],
       "attempt": 1
+    },
+    {
+      "id": "outside:Batch/3",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        3
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/30"
+      ],
+      "label": "spot interruption notice"
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/31",
@@ -446,18 +446,6 @@
       }
     },
     {
-      "id": "outside:Batch/4",
-      "lane": "outside:Batch",
-      "kind": "occur",
-      "visit": [
-        4
-      ],
-      "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/40"
-      ],
-      "label": "instance reclaimed: retry"
-    },
-    {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/41",
       "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
       "kind": "start",
@@ -466,6 +454,18 @@
         4
       ],
       "attempt": 1
+    },
+    {
+      "id": "outside:Batch/4",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        4
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/41"
+      ],
+      "label": "instance reclaimed: retry"
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/42",
@@ -646,18 +646,6 @@
       }
     },
     {
-      "id": "outside:Batch/5",
-      "lane": "outside:Batch",
-      "kind": "occur",
-      "visit": [
-        5
-      ],
-      "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/58"
-      ],
-      "label": "DescribeJobs: RUNNABLE"
-    },
-    {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/59",
       "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
       "kind": "start",
@@ -667,6 +655,18 @@
         1
       ],
       "attempt": 1
+    },
+    {
+      "id": "outside:Batch/5",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        5
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/59"
+      ],
+      "label": "DescribeJobs: RUNNABLE"
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/60",
@@ -745,18 +745,6 @@
       }
     },
     {
-      "id": "outside:Batch/6",
-      "lane": "outside:Batch",
-      "kind": "occur",
-      "visit": [
-        6
-      ],
-      "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/66"
-      ],
-      "label": "DescribeJobs: FAILED"
-    },
-    {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/67",
       "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
       "kind": "start",
@@ -766,6 +754,18 @@
         2
       ],
       "attempt": 1
+    },
+    {
+      "id": "outside:Batch/6",
+      "lane": "outside:Batch",
+      "kind": "occur",
+      "visit": [
+        6
+      ],
+      "after": [
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/67"
+      ],
+      "label": "DescribeJobs: FAILED"
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/68",
@@ -804,6 +804,17 @@
       }
     },
     {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/71",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
+      "visit": [
+        5,
+        2
+      ],
+      "attempt": 1
+    },
+    {
       "id": "outside:Batch/7",
       "lane": "outside:Batch",
       "kind": "occur",
@@ -811,7 +822,7 @@
         7
       ],
       "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/70"
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/71"
       ],
       "label": "SubmitJob"
     },
@@ -823,20 +834,9 @@
         8
       ],
       "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/70"
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/71"
       ],
       "label": "launch instance"
-    },
-    {
-      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/71",
-      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
-      "kind": "start",
-      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › for (start \u003c job.totalSteps) › for › await one › timer(checkEvery) › if (status.terminal) › activity SubmitBatchJob(job, \"training-{job.id}\") -\u003e batchJob",
-      "visit": [
-        5,
-        2
-      ],
-      "attempt": 1
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/72",
@@ -1044,6 +1044,13 @@
       }
     },
     {
+      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/92",
+      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
+      "kind": "start",
+      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › activity TerminateBatchJob(batchJob)",
+      "attempt": 1
+    },
+    {
       "id": "outside:Batch/9",
       "lane": "outside:Batch",
       "kind": "occur",
@@ -1051,16 +1058,9 @@
         9
       ],
       "after": [
-        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/91"
+        "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/92"
       ],
       "label": "TerminateJob"
-    },
-    {
-      "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/92",
-      "lane": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training",
-      "kind": "start",
-      "stmt": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training › activity TerminateBatchJob(batchJob)",
-      "attempt": 1
     },
     {
       "id": "workflow:github.com/jmbarzee/temporal-spot-training/twf/training/v1.Training/93",

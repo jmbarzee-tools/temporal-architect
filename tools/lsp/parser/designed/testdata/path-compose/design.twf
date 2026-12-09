@@ -1,0 +1,19 @@
+# A path's own answer overrides one it composes, whatever their scopes: Lib
+# takes the if on pass 2, Case never does.
+
+workflow Root(c: C):
+	for:
+		if (c):
+			activity A()
+
+activity A():
+	return 1
+
+worker w:
+	workflow Root
+	activity A
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

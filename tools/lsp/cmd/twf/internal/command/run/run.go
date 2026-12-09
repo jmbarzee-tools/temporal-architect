@@ -6,11 +6,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/cmdutil"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/designed"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/execution"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/resolver"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/pipeline"
 	"github.com/spf13/cobra"
 )
@@ -65,25 +68,35 @@ func run(name, path string, inputs []string) int {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
+	var along *paths.Path
+	if path != "" {
+		if along, err = p.Paths.Find(path); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+	}
+	failed := false // an error in a .twfp fails only a run along a path of that file
 	for _, d := range p.Diagnostics {
 		if d.Severity == "error" {
 			fmt.Fprintln(os.Stderr, cmdutil.FormatDiagnostic(d))
+			failed = failed || !strings.HasSuffix(d.Site.File, ".twfp") || along != nil && d.Site.File == along.SourceFile()
 		}
 	}
-	if pipeline.Summarize(p.AST, p.Diagnostics).Errors > 0 {
+	if failed {
 		return 1
 	}
 	root, err := find(p, name)
-	var along *paths.Path
-	if err == nil && path != "" {
-		along, err = p.Paths.Find(path)
-	}
 	if err == nil {
 		p.Execution, err = designed.Of(p.AST, p.Graph, root, along)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
+	}
+	if along != nil {
+		for _, ev := range designed.Open(p.AST, p.Execution, along) {
+			fmt.Fprintln(os.Stderr, cmdutil.FormatDiagnostic(incomplete(along, ev)))
+		}
 	}
 	data, err := json.MarshalIndent(p, "", "  ")
 	if err != nil {
@@ -92,6 +105,19 @@ func run(name, path string, inputs []string) int {
 	}
 	fmt.Println(string(data))
 	return 0
+}
+
+// incomplete is the warning that path leaves a run open, waiting at ev.
+func incomplete(path *paths.Path, ev execution.Event) pipeline.Diagnostic {
+	at := ev.Stmt
+	if i := strings.LastIndex(at, "› "); i >= 0 {
+		at = at[i+len("› "):]
+	}
+	return pipeline.FromResolveError(&resolver.ResolveError{
+		Msg:      fmt.Sprintf("path %s leaves %s open, waiting at %s", path.Name, ev.Lane, at),
+		Severity: "warning", Line: path.Line, Column: path.Column,
+		Kind: resolver.ErrPathRunIncomplete, Name: path.Name,
+	}, path.SourceFile())
 }
 
 // find is the workflow name names: by its label, else by its bare name when
