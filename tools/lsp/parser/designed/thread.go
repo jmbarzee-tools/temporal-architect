@@ -29,6 +29,12 @@ type thread struct {
 	drawn   bool
 	branch  *join
 	promise *promise
+	// arms are the moves t decides among; held, that the search let another
+	// run move before t starts a run or closes; closing, that t's close ran
+	// the handlers of the arrivals before it.
+	arms    []func()
+	held    bool
+	closing bool
 }
 
 // wait is what a blocked thread waits on: one target, or an await one's
@@ -76,16 +82,99 @@ func (t *thread) visit(e *engine, s ast.Statement) []int {
 	return v
 }
 
-// drive steps t until it waits or ends.
+// drive steps t, holding the floor, until it waits, ends, decides or hands
+// the floor on; it leaves the floor once it waits or ends.
 func (e *engine) drive(t *thread) {
 	if t.arrival != nil && !t.drawn {
 		t.drawn = true
 		ev := e.add(t.run, execution.Arrive, t.arrival.handler, t.prefix)
 		ev.from = t.arrival.from
 	}
-	for !t.done && t.wait == nil && !t.run.closed && len(e.events) < most {
+	for !t.done && t.wait == nil && !t.run.closed && t.arms == nil && e.top() == t && len(e.events) < most {
 		e.exec(t)
 	}
+	if t.done || t.wait != nil || t.run.closed {
+		e.drop(t)
+	}
+}
+
+// decide holds t at s until a move takes one of arms, the walk's first; with
+// none, a bound refused every arm and t holds for good.
+func (e *engine) decide(t *thread, s ast.Statement, arms ...func()) {
+	if len(arms) == 0 {
+		e.cut = true
+		e.block(t, s)
+		return
+	}
+	for _, a := range arms {
+		t.arms = append(t.arms, func() {
+			t.arms = nil
+			a()
+			e.drive(t)
+		})
+	}
+}
+
+// hold reports whether the search holds t before s, which starts a run or
+// closes one, so another run may move first; past the instance bound, t
+// holds for good.
+func (e *engine) hold(t *thread, s ast.Statement) bool {
+	if e.bounds == nil || t.closing || !closes(s) && len(starts(s)) == 0 {
+		return false
+	}
+	if t.held = !t.held; t.held {
+		e.drop(t)
+		return true
+	}
+	for _, def := range starts(s) {
+		if e.count(def) >= e.bounds.instances(e.key(def)) {
+			e.cut = true
+			e.block(t, s)
+			return true
+		}
+	}
+	return false
+}
+
+func closes(s ast.Statement) bool {
+	_, ok := s.(*ast.CloseStmt)
+	return ok
+}
+
+// starts is the workflows s starts.
+func starts(s ast.Statement) []*ast.WorkflowDef {
+	var out []*ast.WorkflowDef
+	add := func(on ast.AsyncTarget) {
+		if w, ok := on.(*ast.WorkflowTarget); ok && w.Workflow.Resolved != nil {
+			out = append(out, w.Workflow.Resolved)
+		}
+	}
+	switch s := s.(type) {
+	case *ast.WorkflowCall:
+		if s.Workflow.Resolved != nil {
+			out = append(out, s.Workflow.Resolved)
+		}
+	case *ast.AwaitStmt:
+		add(s.Target)
+	case *ast.PromiseStmt:
+		add(s.Target)
+	case *ast.AwaitOneBlock:
+		for _, c := range s.Cases {
+			add(c.Target)
+		}
+	}
+	return out
+}
+
+// count is how many chains of def have begun.
+func (e *engine) count(def *ast.WorkflowDef) int {
+	n := 0
+	for _, r := range e.runs {
+		if r.def == def && r.follows == nil {
+			n++
+		}
+	}
+	return n
 }
 
 // goTo moves t along x, counting a for's pass on reaching it.
@@ -148,32 +237,59 @@ func (e *engine) exec(t *thread) {
 		return
 	}
 	s := n.At.(ast.Statement)
+	if e.hold(t, s) {
+		return
+	}
 	switch s := s.(type) {
 	case *ast.IfStmt:
 		e.emit(t, execution.Reach, s)
+		then, els := func() { t.follow(flow.Then) }, func() { t.follow(flow.Else) }
 		if a := e.answer(paths.Take, s, t.passes); a != nil && !a.Else {
-			t.follow(flow.Then)
+			e.decide(t, s, then, els)
 			return
 		}
-		t.follow(flow.Else)
+		e.decide(t, s, els, then)
 	case *ast.SwitchBlock:
 		e.emit(t, execution.Reach, s)
-		if a := e.answer(paths.Take, s, t.passes); a != nil && a.Case != nil {
-			t.goTo(flow.Edge{From: n, To: flow.Node{At: a.Case}, Kind: flow.Case})
-			return
+		arms := []func(){func() { t.follow(flow.Default) }}
+		a := e.answer(paths.Take, s, t.passes)
+		for _, x := range r.flow.Out(n) {
+			switch {
+			case x.Kind != flow.Case:
+			case a != nil && x.To.At == a.Case:
+				arms = slices.Insert(arms, 0, func() { t.goTo(x) })
+			default:
+				arms = append(arms, func() { t.goTo(x) })
+			}
 		}
-		t.follow(flow.Default)
+		e.decide(t, s, arms...)
 	case *ast.ForStmt:
-		if p := t.passes[s]; p > e.passes(t, s) {
+		p := t.passes[s]
+		enter := func() {
+			e.emit(t, execution.Reach, s)
+			e.arrive(t, s)
+			t.follow(flow.Iterate)
+		}
+		leave := func() {
 			if p == 1 { // no pass: reached, never entered
 				e.emit(t, execution.Reach, s)
 			}
 			e.leave(t, s)
-			return
 		}
-		e.emit(t, execution.Reach, s)
-		e.arrive(t, s)
-		t.follow(flow.Iterate)
+		arms := []func(){enter, leave}
+		if p > e.passes(t, s) {
+			arms = []func(){leave, enter}
+		}
+		if e.bounds != nil { // a pass past the bound, or a leave the for has no edge for, is refused
+			arms = arms[:0]
+			if p <= e.bounds.Loops {
+				arms = append(arms, enter)
+			}
+			if slices.ContainsFunc(r.flow.Out(n), func(x flow.Edge) bool { return x.Kind == flow.Done }) {
+				arms = append(arms, leave)
+			}
+		}
+		e.decide(t, s, arms...)
 	case *ast.ActivityCall:
 		e.call(t, s, false)
 		t.follow(flow.Next)
@@ -241,9 +357,12 @@ func (e *engine) exec(t *thread) {
 			}
 		}
 	case *ast.CloseStmt:
-		for _, h := range slices.Clone(r.threads) { // an arrival before the close runs its handler first
-			if h.arrival != nil && !h.drawn {
-				e.drive(h)
+		if !t.closing { // an arrival before the close runs its handler first
+			t.closing = true
+			hs := slices.DeleteFunc(slices.Clone(r.threads), func(h *thread) bool { return h.arrival == nil || h.drawn })
+			if len(hs) > 0 {
+				e.hand(hs...)
+				return
 			}
 		}
 		reach := e.emit(t, execution.Reach, s)
@@ -317,8 +436,8 @@ func (e *engine) call(t *thread, s ast.Statement, detach bool) {
 	}
 }
 
-// child starts the run of def that reach dispatches, and runs it to its first
-// wait; nil when reach has no edge, an attached call then resolving with no attempt.
+// child starts the run of def that reach dispatches, and hands it the floor
+// to its first wait; nil when reach has no edge, an attached call then resolving with no attempt.
 func (e *engine) child(t *thread, s ast.Statement, reach *event, def *ast.WorkflowDef, detach bool) *run {
 	if reach.Edge == nil || def == nil {
 		if !detach {
@@ -333,7 +452,7 @@ func (e *engine) child(t *thread, s ast.Statement, reach *event, def *ast.Workfl
 	if opts, ok := effective.Of(s); ok && opts["parent_close_policy"].OptionEntry != nil {
 		c.policy = opts["parent_close_policy"].Value
 	}
-	e.drive(c.threads[0])
+	e.hand(c.threads[0])
 	return c
 }
 
@@ -362,11 +481,16 @@ func (e *engine) send(t *thread, s *ast.SignalSendStmt, reach *event) bool {
 		if reach.Edge != nil {
 			node = reach.Edge.To
 		}
+		if e.bounds != nil && e.count(def) >= e.bounds.instances(e.key(def)) {
+			e.cut = true // past the instance bound, the signal is taken and goes nowhere
+			return true
+		}
 		to = e.begin(def, node, nil)
 		if h := e.deliver(to, signalKey(s.Signal), reach); h != nil {
-			e.drive(h)
+			e.hand(h, to.threads[0])
+		} else {
+			e.hand(to.threads[0])
 		}
-		e.drive(to.threads[0])
 		return true
 	}
 	if to == nil || to.closed {
@@ -412,7 +536,7 @@ func (e *engine) outside(r *run, x *target) bool {
 	if x.signal == "" || signal && e.sent[r.def][name] {
 		return false
 	}
-	if !e.scheduled(r, x.signal) && len(r.pending[x.signal]) == 0 && r.inflight[x.signal] == 0 {
+	if e.bounds == nil && !e.scheduled(r, x.signal) && len(r.pending[x.signal]) == 0 && r.inflight[x.signal] == 0 {
 		e.deliver(r, x.signal, nil)
 	}
 	return true
