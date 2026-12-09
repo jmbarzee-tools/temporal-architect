@@ -489,6 +489,8 @@ Terminates workflow execution with an explicit exit state. Only valid in workflo
 
 **Note:** `return` is still valid in queries (which must return values without terminating the workflow) and can be used in workflows for backward compatibility, but `close` is preferred for workflow termination as it makes the intent explicit.
 
+**A body that ends without `close`** completes its run as `close complete` does: `return <expr>` with that result, and a bare `return` or the end of the body with none. The run's lane ends at the `return`, or at the body's last statement when it runs off the end.
+
 ## Return Statement
 
 ```
