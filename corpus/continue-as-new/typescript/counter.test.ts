@@ -33,3 +33,21 @@ test('Counter continues as new below it', async () => {
   });
   assert.equal(got, 3);
 });
+
+test('Counter successor is a linked run of the same workflow', async () => {
+  const worker = await Worker.create({ connection: env.nativeConnection, taskQueue, ...counterTypes() });
+  await worker.runUntil(async () => {
+    const h = await env.client.workflow.start(Counter, { taskQueue, workflowId: 'counter-3', args: [2, 4] });
+    await h.result();
+    const first = env.client.workflow.getHandle(h.workflowId, h.firstExecutionRunId);
+    const second = env.client.workflow.getHandle(h.workflowId); // no run ID: the current run
+    const described = await second.describe();
+    const successor = described.runId;
+    assert.equal(described.workflowId, h.workflowId);
+    assert.notEqual(successor, h.firstExecutionRunId);
+    const started = (await second.fetchHistory()).events![0].workflowExecutionStartedEventAttributes;
+    assert.equal(started?.continuedExecutionRunId, h.firstExecutionRunId);
+    const closed = (await first.fetchHistory()).events!.at(-1)!.workflowExecutionContinuedAsNewEventAttributes;
+    assert.equal(closed?.newExecutionRunId, successor);
+  });
+});
