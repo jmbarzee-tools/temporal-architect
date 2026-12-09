@@ -488,7 +488,7 @@ Terminates workflow execution with an explicit exit state. Only valid in workflo
 
 **Unrouted failure.** A design routes a failure by returning it as a value that it checks. A failure that nothing routes fails the run in the main body or a signal handler. In an update handler it fails that update, and the run goes on.
 
-**Cancellation.** A run that receives a cancellation request stops at its next yielding statement (an `await`, a timer, a call), and every call it is waiting on ends `cancelled`. The cancellation is a failure at that statement: unrouted, it closes the run cancelled; a design that routes it, as it routes any failure, keeps the body running.
+**Cancellation.** A cancellation request (from a client, or a parent closing under `REQUEST_CANCEL`) fails the yielding statement the run waits at, or its next one, with `cancelled`, and asks every activity, timer, child workflow and Nexus call the run has in flight to cancel, waited on or not. Unrouted, the failure closes the run cancelled. A design may route it as it routes any failure; the body goes on, and the calls it makes from there run uncancelled (an author starts them in the SDK's disconnected or non-cancellable scope).
 
 **Note:** `return` is still valid in queries (which must return values without terminating the workflow) and can be used in workflows for backward compatibility, but `close` is preferred for workflow termination as it makes the intent explicit.
 
