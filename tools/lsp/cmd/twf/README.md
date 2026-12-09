@@ -274,18 +274,20 @@ TypeScript in [`@temporal-architect/wire-types`](../../../wire-types).
 ### `twf run`
 
 Derive the **execution** of one workflow, and of every run it reaches, from
-the design alone: the pipeline payload (`ast`, `parserGraph`, `diagnostics`)
-with `execution` filled, in the contract of
-[`execution`](../../parser/execution).
+the design: the pipeline payload (`ast`, `parserGraph`, `diagnostics`) with
+`execution` filled, in the contract of [`execution`](../../parser/execution).
 
 ```bash
 twf run Order design/ | jq '.execution'
+twf run Order --path orders.Refunded design/ | jq '.execution'
 ```
 
 The spec decides what it states, and each rule the walk executes has a case
-under [`tools/spec/conformance`](../../../spec/conformance). Every choice the
-design leaves to input takes a default; `twf run --help` and
-[COMMANDS.md](./COMMANDS.md#twf-run) list them.
+under [`tools/spec/conformance`](../../../spec/conformance). `--path` names a
+path from the inputs' `.twfp` files ([16 — Paths](../../../spec/sections/16-paths.md)),
+which answers the choices the design leaves to input; every choice it does not
+answer takes a default, which `twf run --help` and
+[COMMANDS.md](./COMMANDS.md#twf-run) list.
 
 ---
 
