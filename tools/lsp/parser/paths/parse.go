@@ -299,6 +299,12 @@ func (p *reader) selector(l *line) *selector {
 			p.fail(t[0], "expected a statement head")
 			return nil
 		}
+		for _, x := range t[:end] {
+			if x.Type == token.COLON {
+				p.fail(x, "a head ends at its ':'; what follows it is a pass count")
+				return nil
+			}
+		}
 		s.head = p.src[t[0].Offset:t[end-1].End]
 	}
 	s.kids = p.selectors(l.kids)
