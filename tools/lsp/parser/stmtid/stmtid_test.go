@@ -356,3 +356,22 @@ func TestFaults(t *testing.T) {
 		}
 	}
 }
+
+// A selector's head reads as Build renders it, whatever the author's spelling.
+func TestSelector(t *testing.T) {
+	for in, want := range map[string]Segment{
+		"signal LeaseRequest -> (requester)": {"signal LeaseRequest -> requester", 0},
+		"close complete()":                   {"close complete", 0},
+		"for @2":                             {"for", 2},
+		"for ( call in  reply.toolCalls )":   {"for (call in reply.toolCalls)", 0},
+		"timer(checkEvery)":                  {"timer(checkEvery)", 0},
+		"chunk":                              {"chunk", 0},
+		"else":                               {"else", 0},
+		"start = start + 1000":               {"start = start + 1000", 0},
+	} {
+		got, err := Selector(in)
+		if err != nil || got != want {
+			t.Errorf("Selector(%q) = %+v, %v; want %+v", in, got, err, want)
+		}
+	}
+}
