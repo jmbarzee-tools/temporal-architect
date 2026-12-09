@@ -271,6 +271,22 @@ The `chunks` payload shape is the `decompose.Result` family in
 [`decompose/result.go`](../../parser/decompose/result.go), projected to
 TypeScript in [`@temporal-architect/wire-types`](../../../wire-types).
 
+### `twf run`
+
+Derive the **execution** of one workflow, and of every run it reaches, from
+the design alone: the pipeline payload (`ast`, `parserGraph`, `diagnostics`)
+with `execution` filled, in the contract of
+[`execution`](../../parser/execution).
+
+```bash
+twf run Order design/ | jq '.execution'
+```
+
+The spec decides what it states, and each rule the walk executes has a case
+under [`tools/spec/conformance`](../../../spec/conformance). Every choice the
+design leaves to input takes a default; `twf run --help` and
+[COMMANDS.md](./COMMANDS.md#twf-run) list them.
+
 ---
 
 ## JSON envelope

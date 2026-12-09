@@ -31,6 +31,7 @@ Examples:
   twf graph workflow.twf
   twf graph chunks workflow.twf
   twf graph chunks --ceiling 20 --json workflow.twf | jq '.chunks'
+  twf run Order design/ | jq '.execution'
   twf spec --list
   twf lsp
 
@@ -53,6 +54,7 @@ twf [flags]
 * [twf mcp](#twf-mcp)	 - Run the MCP server over stdio (parser tools + spec resources)
 * [twf mod](#twf-mod)	 - Module maintenance
 * [twf parse](#twf-parse)	 - Emit the canonical JSON envelope (AST + diagnostics + summary)
+* [twf run](#twf-run)	 - Derive a workflow's execution from the design, with no input
 * [twf spec](#twf-spec)	 - Print the embedded TWF language specification
 * [twf symbols](#twf-symbols)	 - List workflows and activities; --json for envelope output
 * [twf version](#twf-version)	 - Print the twf version
@@ -291,6 +293,46 @@ twf parse <file|dir...> [flags]
 
 ```
   -h, --help   help for parse
+```
+
+### SEE ALSO
+
+* [twf](#twf)	 - Temporal Workflow Format CLI
+
+## twf run
+
+Derive a workflow's execution from the design, with no input
+
+### Synopsis
+
+Derive the execution of one workflow, and of every run it reaches, from the
+design alone, and print the payload (ast, parserGraph, diagnostics) with its
+execution filled. <Workflow> is Name, or pkg.Name where names collide.
+
+The spec decides what it states. Every choice the design leaves to input takes
+a default:
+  - an if is not taken; a switch takes its else
+  - a loop runs one pass, then leaves along its condition or its first break;
+    a for: with neither holds its run there
+  - among await one cases ready together, the first listed wins
+  - an input no workflow in the design sends arrives when first awaited
+  - a call succeeds on its first attempt; one with no dispatch edge in the
+    graph (its target unhosted or external) resolves with no attempt
+
+With no time in the design, an order is fixed too: every run moves before a
+timer fires, the earliest armed first; a started run runs to its first wait
+before its starter goes on; a send reaches the latest running run of its
+target, and a workflow the design signals but never starts is running when
+first signalled; close continue_as_new ends the walk of its chain.
+
+```
+twf run <Workflow> <file|dir...> [flags]
+```
+
+### Options
+
+```
+  -h, --help   help for run
 ```
 
 ### SEE ALSO

@@ -11,6 +11,7 @@ import (
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/mcp"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/mod"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/parse"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/run"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/spec"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/command/symbols"
 	"github.com/spf13/cobra"
@@ -36,6 +37,7 @@ Examples:
   twf graph workflow.twf
   twf graph chunks workflow.twf
   twf graph chunks --ceiling 20 --json workflow.twf | jq '.chunks'
+  twf run Order design/ | jq '.execution'
   twf spec --list
   twf lsp`
 
@@ -72,6 +74,7 @@ func newRootCmd(version string) *cobra.Command {
 		parse.New(),
 		symbols.New(),
 		graph.New(),
+		run.New(),
 		spec.New(),
 		mod.New(),
 		lsp.New(version),
