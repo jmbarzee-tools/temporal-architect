@@ -9,19 +9,19 @@ import (
 
 // Selector reads one segment as an author writes it, a head with an optional
 // "@n": the head is parsed as a statement, or as an await one case, and
-// rendered as Build renders it, so `-> (x)` reads as `-> x`; a head that
-// parses as neither, `else` or an assignment, is kept as written.
-func Selector(s string) (Segment, error) {
-	seg, err := parseSegment(s)
-	if err != nil {
-		return seg, err
+// rendered as Build renders it, so `-> (x)` reads as `-> x`. A head that
+// parses as neither, `else` or an assignment, is kept as written, and parsed
+// is false.
+func Selector(s string) (seg Segment, parsed bool, err error) {
+	if seg, err = parseSegment(s); err != nil {
+		return seg, false, err
 	}
-	seg.Head = render(seg.Head)
-	return seg, nil
+	seg.Head, parsed = render(seg.Head)
+	return seg, parsed, nil
 }
 
 // render is h as Build renders the statement or case it parses as, else h.
-func render(h string) string {
+func render(h string) (string, bool) {
 	for _, src := range []string{
 		"\t" + h + "\n",
 		"\t" + h + ":\n\t\tpass\n",
@@ -43,8 +43,8 @@ func render(h string) string {
 			s = race.Cases[0]
 		}
 		if _, raw := s.(*ast.RawStmt); !raw {
-			return head(s)
+			return head(s), true
 		}
 	}
-	return h
+	return h, false
 }

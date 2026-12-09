@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -314,13 +315,12 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 		} else {
 			in.Dir = p.src.dir
 		}
-		if p.paths != nil { // stamped alone, its package identity is a .twf's beside it
+		if p.paths != nil { // its header merges as a .twf's: its package and imports join the run
 			p.paths.SourceFile = p.src.base
 			if pkgs := ast.Stamp([]ast.StampInput{in}).Packages; len(pkgs) == 1 {
 				p.paths.PkgID = pkgs[0].ID
 			}
 			pathFiles = append(pathFiles, p.paths)
-			continue
 		}
 		kept = append(kept, in)
 	}
@@ -354,8 +354,16 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 		return 2 * len(sources)
 	}
 
+	resolveErrs := append(pkgErrs, resolver.Resolve(merged)...)
 	set, pathErrs := paths.Check(merged, pathFiles)
-	resolveErrs := append(append(pkgErrs, resolver.Resolve(merged)...), pathErrs...)
+	pkgOf := map[string]string{} // each file's package, by its imports
+	for _, imp := range merged.Imports {
+		pkgOf[imp.SourceFile] = imp.PkgID
+	}
+	resolveErrs = slices.DeleteFunc(resolveErrs, func(e *resolver.ResolveError) bool { // an import only a path names is used
+		return e.Kind == resolver.ErrUnusedImport && set.Uses(pkgOf[e.File], e.Name)
+	})
+	resolveErrs = append(resolveErrs, pathErrs...)
 	for _, e := range resolveErrs {
 		if e.File == "" {
 			e.File = defaultFile

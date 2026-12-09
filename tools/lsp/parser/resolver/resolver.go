@@ -209,8 +209,18 @@ const (
 	ErrPathStaleHead
 	// ErrPathAmbiguousHead: a bare head that siblings share.
 	ErrPathAmbiguousHead
-	// ErrPathMisplacedAnswer: an answer its statement cannot take.
+	// ErrPathMisplacedAnswer: an answer its statement cannot take, or a head
+	// the path reader rejects.
 	ErrPathMisplacedAnswer
+	// ErrPathUndefinedLane: a lane naming no workflow: a qualifier no import
+	// binds, or a name its package does not define.
+	ErrPathUndefinedLane
+	// ErrPathExternalLane: a lane through an import whose package is not in
+	// the run, whose lines are ignored. Warning severity.
+	ErrPathExternalLane
+	// ErrPathRunIncomplete: a run a path answers for that never closes.
+	// Warning severity, reported by `twf run --path`.
+	ErrPathRunIncomplete
 )
 
 // ResolveError represents a resolution error with position info.
@@ -373,6 +383,12 @@ func (k ErrorKind) String() string {
 		return "PATH_AMBIGUOUS_HEAD"
 	case ErrPathMisplacedAnswer:
 		return "PATH_MISPLACED_ANSWER"
+	case ErrPathUndefinedLane:
+		return "PATH_UNDEFINED_LANE"
+	case ErrPathExternalLane:
+		return "PATH_EXTERNAL_LANE"
+	case ErrPathRunIncomplete:
+		return "PATH_RUN_INCOMPLETE"
 	}
 	return "UNKNOWN"
 }

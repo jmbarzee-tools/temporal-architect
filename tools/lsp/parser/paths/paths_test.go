@@ -80,11 +80,21 @@ func TestCheck(t *testing.T) {
 			{"b.twfp", "b", "package b\n\npath P\n\tworkflow B\n"},
 		}, nil},
 		"composes": {[][3]string{
-			{"a.twfp", "a", "package a\n\nimport \"other.org/x\"\n\npath P\n\tcompose x.Q\n\tcompose Nope\n\tcompose P\n"},
-		}, []string{"a.twfp:5 PATH_COMPOSE_CYCLE", "a.twfp:6 PATH_COMPOSE_EXTERNAL", "a.twfp:7 PATH_UNDEFINED"}},
-		"unchecked lanes": {[][3]string{
-			{"a.twfp", "a", "package a\n\nimport \"other.org/x\"\n\npath P\n\tworkflow x.Far\n\t\tanything at all\n\tworkflow Nowhere\n\t\tif (y)\n"},
+			{"a.twfp", "a", "package a\n\nimport \"other.org/x\"\n\npath P\n\tcompose x.Q\n\tcompose Nope\n\tcompose P\n\tcompose y.Q\n"},
+		}, []string{"a.twfp:3 UNRESOLVED_IMPORT", "a.twfp:5 PATH_COMPOSE_CYCLE", "a.twfp:6 PATH_COMPOSE_EXTERNAL", "a.twfp:7 PATH_UNDEFINED", "a.twfp:9 PATH_UNDEFINED"}},
+		"a package of paths alone is composable": {[][3]string{
+			{"a.twfp", "a", "package a\n\nimport \"example.com/m/lib\"\n\npath P\n\tcompose lib.Q\n"},
+			{"lib.twfp", "lib", "package lib\n\npath Q\n\tworkflow Nowhere\n"},
+		}, []string{"lib.twfp:4 PATH_UNDEFINED_LANE"}},
+		"lanes": {[][3]string{
+			{"a.twfp", "a", "package a\n\nimport \"other.org/x\"\n\npath P\n\tworkflow x.Far\n\t\tanything at all\n\tworkflow x.Quiet\n\tworkflow Nowhere\n\tworkflow y.A\n"},
+		}, []string{"a.twfp:3 UNRESOLVED_IMPORT", "a.twfp:6 PATH_EXTERNAL_LANE", "a.twfp:9 PATH_UNDEFINED_LANE", "a.twfp:10 PATH_UNDEFINED_LANE"}},
+		"an import only a path names is used": {[][3]string{
+			{"b.twfp", "b", "package b\n\nimport \"example.com/m/a\"\n\npath Q\n\tworkflow a.A\n"},
 		}, nil},
+		"an import nothing names is unused": {[][3]string{
+			{"b.twfp", "b", "package b\n\nimport \"example.com/m/a\"\n\npath Q\n\tworkflow B\n"},
+		}, []string{"b.twfp:3 UNUSED_IMPORT"}},
 		"stale, ambiguous, misplaced": {[][3]string{
 			{"a.twfp", "a", "package a\n\npath P\n\toutside Batch\n\tworkflow A\n\t\tif (d)\n\t\tx = 1\n\t\tawait one:\n\t\t\tpass 1:\n\t\t\t\ttimer(1h)\n\t\tocc\n\t\tfor:\n\t\t\toccur Bach \"x\"\n\t\t\tarrives Stop at pass 1\n"},
 		}, []string{"a.twfp:6 PATH_STALE_HEAD", "a.twfp:7 PATH_AMBIGUOUS_HEAD", "a.twfp:9 PATH_MISPLACED_ANSWER", "a.twfp:11 PATH_STALE_HEAD", "a.twfp:13 PATH_UNDEFINED", "a.twfp:14 PATH_UNDEFINED"}},
@@ -100,8 +110,8 @@ func TestCheck(t *testing.T) {
 	}
 }
 
-// A path composes another's answers first, so its own override them; Find
-// takes Name or pkg.Name.
+// A path composes another's answers first, each a compose deeper, so its own
+// override them whatever their scope; Find takes Name or pkg.Name.
 func TestFind(t *testing.T) {
 	res, got := check(t,
 		[3]string{"a.twfp", "a", "package a\n\nimport \"example.com/m/b\"\n\npath P\n\tcompose b.P\n\tworkflow A\n\t\tif (c)\n"},
@@ -114,7 +124,7 @@ func TestFind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(p.Answers) != 2 || p.Answers[0].Case == nil || p.Answers[1].Kind != paths.Take || p.Answers[1].Else {
+	if len(p.Answers) != 2 || p.Answers[0].Case == nil || p.Answers[0].Depth != 1 || p.Answers[1].Kind != paths.Take || p.Answers[1].Else || p.Answers[1].Depth != 0 {
 		t.Errorf("answers = %+v, want b.P's case then a's if taken", p.Answers)
 	}
 	if _, err := res.Paths.Find("P"); err == nil {

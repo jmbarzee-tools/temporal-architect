@@ -369,7 +369,7 @@ func TestSelector(t *testing.T) {
 		"else":                               {"else", 0},
 		"start = start + 1000":               {"start = start + 1000", 0},
 	} {
-		got, err := Selector(in)
+		got, _, err := Selector(in)
 		if err != nil || got != want {
 			t.Errorf("Selector(%q) = %+v, %v; want %+v", in, got, err, want)
 		}

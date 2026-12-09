@@ -26,6 +26,9 @@ type Answer struct {
 	Kind  Kind
 	Stmt  ast.Statement
 	Scope []Pass
+	// Depth is how many composes away the answer was written: 0 for the
+	// path's own, which override every composed one.
+	Depth int
 	// Take: an if is taken unless Else; a switch takes Case, or its else; an
 	// await one is won by Case.
 	Else bool
@@ -48,7 +51,12 @@ type Pass struct {
 type Set struct {
 	paths  []*Path
 	labels map[*Path]string
+	used   map[string]map[string]bool // the qualifiers paths use, by package
 }
+
+// Uses reports whether a path of package pkg names something through
+// qualifier, so its import is used.
+func (s *Set) Uses(pkg, qualifier string) bool { return s.used[pkg][qualifier] }
 
 // Find returns the path name names: by its label, `pkg.Path`, else by its
 // bare name when one path has it.
@@ -71,15 +79,16 @@ func (s *Set) Find(name string) (*Path, error) {
 	return nil, fmt.Errorf("path %s is in %d packages; name it pkg.%s", name, len(bare), name)
 }
 
-// Check resolves files against design: each lane to its workflow, each head
-// to its statement, each compose to its path. A lane whose workflow is
-// external or undefined is unchecked: what is under it answers nothing.
+// Check resolves files against design, whose packages include the files'
+// own: each lane to its workflow, each head to its statement, each compose
+// to its path. A lane through an import whose package is not in the run is
+// external: what is under it answers nothing.
 func Check(design *ast.File, files []*File) (*Set, []*resolver.ResolveError) {
 	c := &checker{
 		design: design, ids: stmtid.Build(design),
 		pkgOf: map[string]string{}, defs: map[string]*ast.WorkflowDef{},
 		byKey: map[string]*Path{}, done: map[*Path]bool{},
-		set: &Set{labels: map[*Path]string{}},
+		set: &Set{labels: map[*Path]string{}, used: map[string]map[string]bool{}},
 	}
 	for _, p := range design.Packages {
 		if p.Path != "" {
@@ -92,21 +101,28 @@ func Check(design *ast.File, files []*File) (*Set, []*resolver.ResolveError) {
 		}
 	}
 	refs := ast.PackageRefs(design)
+	var all []*Path
+	reported := map[*Path]bool{}
 	for _, f := range files {
-		for _, p := range f.Paths {
+		for _, p := range f.paths {
+			all = append(all, p)
 			key := ast.QualifiedName(f.PkgID, p.Name)
-			if first := c.byKey[key]; first != nil {
-				for _, at := range []*Path{first, p} {
-					c.fail(at.file, at.Pos, resolver.ErrPathDuplicate, p.Name, "path %s is declared more than once in its package", p.Name)
-				}
+			first := c.byKey[key]
+			if first == nil {
+				c.byKey[key] = p
+				c.set.paths = append(c.set.paths, p)
+				c.set.labels[p] = ast.Label(refs, f.PkgID, p.Name)
 				continue
 			}
-			c.byKey[key] = p
-			c.set.paths = append(c.set.paths, p)
-			c.set.labels[p] = ast.Label(refs, f.PkgID, p.Name)
+			for _, at := range []*Path{first, p} {
+				if !reported[at] {
+					reported[at] = true
+					c.fail(at.file, at.Pos, resolver.ErrPathDuplicate, p.Name, "path %s is declared more than once in its package", p.Name)
+				}
+			}
 		}
 	}
-	for _, p := range c.set.paths {
+	for _, p := range all { // a duplicate's body is checked too
 		c.flatten(p, nil)
 	}
 	return c.set, c.errs
@@ -127,11 +143,20 @@ func (c *checker) fail(f *File, at ast.Pos, kind resolver.ErrorKind, name, forma
 	c.errs = append(c.errs, &resolver.ResolveError{Msg: fmt.Sprintf(format, args...), Line: at.Line, Column: at.Column, Kind: kind, Name: name, File: f.SourceFile})
 }
 
-// pkg is the identity a qualifier names in f: its own package for none; ok is
-// false for a package outside the run.
-func (c *checker) pkg(f *File, q string) (string, bool) {
+// reach is where a qualifier leads.
+type reach int
+
+const (
+	inRun    reach = iota // a package in the run, f's own for none
+	external              // an import whose package is not in the run
+	unbound               // no import binds it
+)
+
+// pkg is the identity of the package qualifier q names in f, and where it
+// leads.
+func (c *checker) pkg(f *File, q string) (string, reach) {
 	if q == "" {
-		return f.PkgID, true
+		return f.PkgID, inRun
 	}
 	for _, imp := range f.Header.Imports {
 		name := imp.Alias
@@ -139,11 +164,17 @@ func (c *checker) pkg(f *File, q string) (string, bool) {
 			name = module.AssumedName(imp.Path)
 		}
 		if name == q {
-			id, ok := c.pkgOf[imp.Path]
-			return id, ok
+			if c.set.used[f.PkgID] == nil {
+				c.set.used[f.PkgID] = map[string]bool{}
+			}
+			c.set.used[f.PkgID][q] = true
+			if id, ok := c.pkgOf[imp.Path]; ok {
+				return id, inRun
+			}
+			return "", external
 		}
 	}
-	return "", false
+	return "", unbound
 }
 
 // flatten fills p.Answers: its composes' answers, then its own. along holds
@@ -159,18 +190,24 @@ func (c *checker) flatten(p *Path, along []*Path) {
 	}
 	along = append(along, p)
 	for _, r := range p.composes {
-		id, ok := c.pkg(p.file, r.qualifier)
-		if !ok {
+		id, at := c.pkg(p.file, r.qualifier)
+		q := c.byKey[ast.QualifiedName(id, r.name)]
+		switch {
+		case at == external:
 			c.fail(p.file, r.Pos, resolver.ErrPathComposeExternal, r.String(), "cannot compose %s: its package is not in the run", r)
 			continue
-		}
-		q := c.byKey[ast.QualifiedName(id, r.name)]
-		if q == nil {
+		case at == unbound:
+			c.fail(p.file, r.Pos, resolver.ErrPathUndefined, r.String(), "no import binds %s, so no path %s to compose", r.qualifier, r)
+			continue
+		case q == nil:
 			c.fail(p.file, r.Pos, resolver.ErrPathUndefined, r.String(), "no path %s to compose", r)
 			continue
 		}
 		c.flatten(q, along)
-		p.Answers = append(p.Answers, q.Answers...)
+		for _, a := range q.Answers {
+			a.Depth++
+			p.Answers = append(p.Answers, a)
+		}
 	}
 	if c.done[p] { // a cycle through p was reported below it
 		return
@@ -185,10 +222,21 @@ func (c *checker) flatten(p *Path, along []*Path) {
 		if l.outside {
 			continue
 		}
-		id, ok := c.pkg(p.file, l.qualifier)
+		id, at := c.pkg(p.file, l.qualifier)
 		wf := c.defs[ast.QualifiedName(id, l.name)]
-		if !ok || wf == nil {
-			continue // unchecked: an outside participant
+		switch {
+		case at == external:
+			if len(l.sels) > 0 {
+				c.errs = append(c.errs, &resolver.ResolveError{Msg: fmt.Sprintf("%s's package is not in the run, so the lines under it answer nothing", l.ref), Severity: "warning",
+					Line: l.Line, Column: l.Column, Kind: resolver.ErrPathExternalLane, Name: l.ref.String(), File: p.file.SourceFile})
+			}
+			continue
+		case at == unbound:
+			c.fail(p.file, l.Pos, resolver.ErrPathUndefinedLane, l.ref.String(), "no import binds %s, so lane %s names no workflow", l.qualifier, l.ref)
+			continue
+		case wf == nil:
+			c.fail(p.file, l.Pos, resolver.ErrPathUndefinedLane, l.ref.String(), "lane %s names no workflow in the run", l.ref)
+			continue
 		}
 		w := &walker{checker: c, path: p, wf: wf, outside: outside,
 			def: graph.DefKey(graph.KindWorkflow, ast.QualifiedName(ast.PackageIDOf(wf, c.design), wf.Name))}
@@ -252,10 +300,14 @@ func (w *walker) walk(sels []*selector, prefix []stmtid.Segment, at ast.Statemen
 
 // head resolves one head and answers what selecting it answers.
 func (w *walker) head(s *selector, prefix []stmtid.Segment, at ast.Statement, scope []Pass) {
-	seg, err := stmtid.Selector(s.head)
+	seg, parsed, err := stmtid.Selector(s.head)
 	if err != nil {
 		w.misplaced(s, "%v", err)
 		return
+	}
+	unparsed := ""
+	if !parsed {
+		unparsed = " (it parses as no statement, so it compares as written)"
 	}
 	path := append(slices.Clip(prefix), seg)
 	if seg.Head == "else" && seg.Nth == 0 {
@@ -273,7 +325,7 @@ func (w *walker) head(s *selector, prefix []stmtid.Segment, at ast.Statement, sc
 	r := w.ids.Resolve(stmtid.ID{Def: w.def, Path: path})
 	switch r.Fault {
 	case stmtid.Missing:
-		w.fail(w.path.file, s.Pos, resolver.ErrPathStaleHead, seg.Head, "%s is not in %s; nearest surviving ancestor: %s", seg, w.wf.Name, w.nearest(r.Nearest))
+		w.fail(w.path.file, s.Pos, resolver.ErrPathStaleHead, seg.Head, "%s is not in %s%s; nearest surviving ancestor: %s", seg, w.wf.Name, unparsed, w.nearest(r.Nearest))
 		return
 	case stmtid.Ambiguous:
 		w.fail(w.path.file, s.Pos, resolver.ErrPathAmbiguousHead, seg.Head, "%s names more than one statement under %s; add @n", seg, w.nearest(r.Nearest))

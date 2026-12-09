@@ -21,9 +21,10 @@ import (
 // in a run, as ast.Stamp stamps a `.twf`'s definitions.
 type File struct {
 	Header     *ast.File // the package clause and imports
-	Paths      []*Path
 	SourceFile string
 	PkgID      string
+
+	paths []*Path
 }
 
 // Path is one named path. Answers is filled by Check: the paths it composes
@@ -37,6 +38,9 @@ type Path struct {
 	composes []ref
 	lanes    []*lane
 }
+
+// SourceFile is the file p is declared in.
+func (p *Path) SourceFile() string { return p.file.SourceFile }
 
 // ref is a name as written, `Name` or `q.Name`.
 type ref struct {
@@ -108,7 +112,7 @@ func Parse(src string) (*File, []*parser.ParseError) {
 	for _, l := range lines(toks, body) {
 		if pa := p.path(l); pa != nil {
 			pa.file = f
-			f.Paths = append(f.Paths, pa)
+			f.paths = append(f.paths, pa)
 		}
 	}
 	return f, p.errs
