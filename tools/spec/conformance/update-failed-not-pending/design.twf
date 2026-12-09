@@ -1,0 +1,24 @@
+# 06 Signal and update arrival: "an update whose handler failed is not
+# [pending], and no waiter takes it."
+
+workflow Root():
+	update Amend():
+		workflow Bad()
+
+	await one:
+		update Amend:
+			close fail
+		timer(1h):
+			close complete
+
+workflow Bad():
+	close fail
+
+worker w:
+	workflow Root
+	workflow Bad
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

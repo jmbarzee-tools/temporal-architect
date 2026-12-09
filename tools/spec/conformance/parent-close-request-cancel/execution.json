@@ -1,0 +1,113 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/6"
+    },
+    {
+      "id": "workflow:Slow",
+      "node": "workflow:Slow/worker:w/namespace:n",
+      "startedBy": "workflow:Root/2",
+      "endedBy": "workflow:Slow/5"
+    },
+    {
+      "id": "workflow:Bad",
+      "node": "workflow:Bad/worker:w/namespace:n",
+      "startedBy": "workflow:Root/4",
+      "endedBy": "workflow:Bad/1"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await all"
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await all › workflow Slow()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Slow/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await all › workflow Slow()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Slow/1",
+      "lane": "workflow:Slow",
+      "kind": "reach",
+      "stmt": "workflow:Slow › promise later \u003c- timer(2h)"
+    },
+    {
+      "id": "workflow:Slow/2",
+      "lane": "workflow:Slow",
+      "kind": "reach",
+      "stmt": "workflow:Slow › await timer(1h)"
+    },
+    {
+      "id": "workflow:Root/4",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › await all › workflow Bad()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Bad/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/5",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › await all › workflow Bad()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Bad/1",
+      "lane": "workflow:Bad",
+      "kind": "reach",
+      "stmt": "workflow:Bad › close fail"
+    },
+    {
+      "id": "workflow:Root/6",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › await all › workflow Bad()",
+      "attempt": 1,
+      "outcome": "failed",
+      "from": "workflow:Bad/1"
+    },
+    {
+      "id": "workflow:Slow/3",
+      "lane": "workflow:Slow",
+      "kind": "end",
+      "stmt": "workflow:Slow › await timer(1h)",
+      "outcome": "cancelled",
+      "from": "workflow:Root/6"
+    },
+    {
+      "id": "workflow:Slow/4",
+      "lane": "workflow:Slow",
+      "kind": "end",
+      "stmt": "workflow:Slow › promise later \u003c- timer(2h)",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "workflow:Slow/5",
+      "lane": "workflow:Slow",
+      "kind": "end",
+      "outcome": "cancelled"
+    }
+  ]
+}

@@ -125,11 +125,16 @@ func (e *engine) exec(t *thread) {
 		t.follow(flow.Next)
 		return
 	case flow.Exit:
-		if a := t.arrival; a != nil { // the handler returned
+		switch a := t.arrival; {
+		case a != nil: // the handler returned
 			r.inflight[a.name]--
 			r.pending[a.name] = append(r.pending[a.name], a)
+		case n == r.flow.Bodies()[0].Exit: // the body ended without close, so completes
+			if last := e.last(r); last != nil {
+				e.close(r, last, completed)
+			}
 		}
-		t.done = true // a workflow body ending without close leaves its run open (#848)
+		t.done = true
 		return
 	case flow.Join:
 		if t.branch != nil && t.branch.node == n {
@@ -170,8 +175,13 @@ func (e *engine) exec(t *thread) {
 		}
 		e.block(t, s, &target{child: child})
 	case *ast.SignalSendStmt:
-		e.send(t, s, e.dispatch(t, s))
-		t.follow(flow.Next)
+		if !e.send(t, s, e.dispatch(t, s)) { // refused: no run is running
+			end := e.emit(t, execution.End, s)
+			end.Outcome = execution.Failed
+			e.fail(t, end)
+			return
+		}
+		e.block(t, s, &target{done: true}) // a send yields while Temporal accepts it
 	case *ast.AwaitStmt:
 		if x := e.arm(t, s, s.Target, true); x != nil {
 			e.block(t, s, x)
@@ -212,6 +222,11 @@ func (e *engine) exec(t *thread) {
 			}
 		}
 	case *ast.CloseStmt:
+		for _, h := range slices.Clone(r.threads) { // an arrival before the close runs its handler first
+			if h.arrival != nil && !h.drawn {
+				e.drive(h)
+			}
+		}
 		reach := e.emit(t, execution.Reach, s)
 		e.close(r, reach, [...]ending{ast.CloseComplete: completed, ast.CloseFailWorkflow: failed, ast.CloseContinueAsNew: continued}[s.Reason])
 	case *ast.SetStmt:
@@ -305,8 +320,9 @@ func (e *engine) child(t *thread, s ast.Statement, reach *event, def *ast.Workfl
 
 // send delivers s's signal: through a handle to the child it holds, to the
 // sender's parent, or by ID to the latest running run of its target, where a
-// target the design never starts is running from the top when first signalled.
-func (e *engine) send(t *thread, s *ast.SignalSendStmt, reach *event) {
+// target the design never starts is running from the top when first signalled,
+// its handler running before its first statement. False when no run is running.
+func (e *engine) send(t *thread, s *ast.SignalSendStmt, reach *event) bool {
 	def := s.Target()
 	var to *run
 	switch {
@@ -328,18 +344,25 @@ func (e *engine) send(t *thread, s *ast.SignalSendStmt, reach *event) {
 			node = reach.Edge.To
 		}
 		to = e.begin(def, node, nil)
+		if h := e.deliver(to, signalKey(s.Signal), reach); h != nil {
+			e.drive(h)
+		}
 		e.drive(to.threads[0])
+		return true
 	}
-	if to != nil && !to.closed { // a send to no running run arrives nowhere (#836)
-		e.deliver(to, signalKey(s.Signal), reach)
+	if to == nil || to.closed {
+		return false
 	}
+	e.deliver(to, signalKey(s.Signal), reach)
+	return true
 }
 
 func signalKey(name string) string { return "signal " + name }
 func updateKey(name string) string { return "update " + name }
 
-// deliver runs the handler of the arrival key on r, from the send that caused it.
-func (e *engine) deliver(r *run, key string, from *event) {
+// deliver starts the handler of the arrival key on r, from the send that
+// caused it, and returns its thread.
+func (e *engine) deliver(r *run, key string, from *event) *thread {
 	var decl ast.Node
 	for _, h := range r.def.Signals {
 		if signalKey(h.Name) == key {
@@ -353,12 +376,14 @@ func (e *engine) deliver(r *run, key string, from *event) {
 	}
 	i := slices.IndexFunc(r.flow.Bodies(), func(b *flow.Body) bool { return b.Owner == decl })
 	if i < 0 {
-		return
+		return nil
 	}
 	b := r.flow.Bodies()[i]
 	r.arrivals[key]++
 	r.inflight[key]++
-	e.spawn(r, b.Entry, b.Context, []int{r.arrivals[key]}).arrival = &arrival{key, b.Owner.(ast.Statement), from}
+	h := e.spawn(r, b.Entry, b.Context, []int{r.arrivals[key]})
+	h.arrival = &arrival{key, b.Owner.(ast.Statement), from}
+	return h
 }
 
 // outside reports whether x waits on input no workflow in the design sends,
@@ -496,9 +521,12 @@ func (e *engine) resolve(t *thread) bool {
 			e.emit(t, execution.End, w.race.Cases[i]).Outcome = execution.Cancelled
 		case y.call != nil && !y.done: // a losing call runs on, and succeeds
 			e.complete(t, y)
-		case y.join != nil:
+		case y.join != nil: // its branches go as inline cases of their kind
 			for _, b := range y.join.threads {
-				b.done = true // a losing await all case draws nothing more (#850)
+				if !b.done && b.wait != nil && slices.ContainsFunc(b.wait.targets, func(z *target) bool { return z.timer > 0 && !z.fired }) {
+					e.emit(b, execution.End, b.wait.stmt).Outcome = execution.Cancelled
+				}
+				b.done = true
 			}
 		}
 	}
@@ -532,7 +560,10 @@ func (e *engine) fail(t *thread, by *event) {
 	}
 	for _, u := range r.threads {
 		if u.ctx == ast.BodyUpdateHandler && slices.Equal(u.prefix, t.prefix) {
-			u.done = true // its arrival is never pending (#851)
+			u.done = true // the update failed, so its arrival is not pending
+			if u.arrival != nil {
+				r.inflight[u.arrival.name]--
+			}
 		}
 	}
 }

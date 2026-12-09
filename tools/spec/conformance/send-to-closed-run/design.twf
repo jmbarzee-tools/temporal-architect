@@ -1,0 +1,24 @@
+# 13 Send to a run that is not running: "Temporal refuses a send whose target
+# has no running run: … no run of a handle's child is running. The refusal is
+# a failure of the sending statement"
+
+workflow Root():
+	promise child <- workflow Child()
+	await child
+	signal child.Ping()
+	close complete
+
+workflow Child():
+	signal Ping():
+		pass
+
+	close complete
+
+worker w:
+	workflow Root
+	workflow Child
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

@@ -6,13 +6,10 @@
 // leaves to input takes a default, and an order the spec has no time for is
 // fixed by one; `twf run --help` lists them, each with a case in testdata.
 //
-// A lane ends with an event of its own: its close; the failed end of an
-// unrouted failure; or, under TERMINATE, a stmt-less terminated end.
-//
-// Where the spec is silent the walk takes no behavior: a send to no running
-// run arrives nowhere (#836), a body ending without close leaves its run open
-// (#848), a REQUEST_CANCEL child runs on (#849), a losing await all case draws
-// nothing more (#850), a failed update is never pending (#851).
+// A lane ends with an event of its own: its close, or the return or last
+// statement of a body that ends without one; the failed end of an unrouted
+// failure; or a stmt-less end, terminated under TERMINATE and cancelled after
+// a cancellation request.
 package designed
 
 import (
@@ -315,6 +312,7 @@ const (
 	failed
 	continued
 	terminated
+	cancelled
 )
 
 // close ends r at by. A child it holds under TERMINATE ends at a stmt-less
@@ -325,10 +323,14 @@ func (e *engine) close(r *run, by *event, how ending) {
 	}
 	r.closed, r.endedBy = true, by
 	for _, c := range e.runs {
-		if c.parent == r && !c.closed && c.policy == "TERMINATE" {
-			end := &event{Event: execution.Event{Kind: execution.End, Outcome: execution.Terminated}, run: c}
-			e.events = append(e.events, end)
-			e.close(c, end, terminated)
+		if c.parent != r || c.closed {
+			continue
+		}
+		switch c.policy {
+		case "TERMINATE":
+			e.close(c, e.serverEnd(c, execution.Terminated), terminated)
+		case "REQUEST_CANCEL":
+			e.cancel(c, by)
 		}
 	}
 	if how == continued {
@@ -341,10 +343,63 @@ func (e *engine) close(r *run, by *event, how ending) {
 	}
 	end := e.add(p, execution.End, r.at, r.visit)
 	end.Attempt, end.from = 1, by
-	if how == failed {
-		end.Outcome = execution.Failed
-	}
+	end.Outcome = map[ending]execution.Outcome{failed: execution.Failed, cancelled: execution.Cancelled}[how]
 	r.first().result = end
+}
+
+// cancel requests r's cancellation, from by: the statement its body waits at
+// fails cancelled, as does every timer and call it has in flight, and every
+// child it holds is asked to cancel. Nothing routes the failure, so r closes
+// cancelled.
+func (e *engine) cancel(r *run, by *event) {
+	if main := r.threads[0]; !main.done && main.wait != nil {
+		end := e.emit(main, execution.End, main.wait.stmt)
+		end.Outcome, end.from = execution.Cancelled, by
+		if main.wait.race == nil {
+			main.wait.targets = nil // its own timer or call is the statement's end
+		}
+	}
+	for _, t := range r.threads {
+		if t.done || t.wait == nil {
+			continue
+		}
+		for i, x := range t.wait.targets {
+			at := t.wait.stmt
+			if t.wait.race != nil {
+				at = t.wait.race.Cases[i]
+			}
+			if x.timer > 0 && !x.fired || x.call != nil && !x.done {
+				end := e.emit(t, execution.End, at)
+				end.Outcome = execution.Cancelled
+				if x.attempt {
+					end.Attempt = 1
+				}
+			}
+		}
+	}
+	for _, c := range e.runs {
+		if c.parent == r && !c.closed && c.policy != "ABANDON" {
+			e.cancel(c, by)
+		}
+	}
+	e.close(r, e.serverEnd(r, execution.Cancelled), cancelled)
+}
+
+// serverEnd appends the stmt-less end that closes r with outcome o.
+func (e *engine) serverEnd(r *run, o execution.Outcome) *event {
+	end := &event{Event: execution.Event{Kind: execution.End, Outcome: o}, run: r}
+	e.events = append(e.events, end)
+	return end
+}
+
+// last is r's latest event.
+func (e *engine) last(r *run) *event {
+	for _, ev := range slices.Backward(e.events) {
+		if ev.run == r {
+			return ev
+		}
+	}
+	return nil
 }
 
 // continueAsNew starts r's successor, which its starter holds in r's place

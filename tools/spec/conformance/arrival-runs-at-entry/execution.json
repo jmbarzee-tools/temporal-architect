@@ -1,0 +1,96 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/2"
+    },
+    {
+      "id": "workflow:Registry",
+      "node": "workflow:Registry/worker:w/namespace:n",
+      "endedBy": "workflow:Registry/7"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › signal Registry.Register(\"root\")",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Registry/worker:w/namespace:n",
+        "kind": "signalSend"
+      }
+    },
+    {
+      "id": "workflow:Registry/1",
+      "lane": "workflow:Registry",
+      "kind": "arrive",
+      "stmt": "workflow:Registry › signal Register",
+      "visit": [
+        1
+      ],
+      "from": "workflow:Root/1"
+    },
+    {
+      "id": "workflow:Registry/2",
+      "lane": "workflow:Registry",
+      "kind": "reach",
+      "stmt": "workflow:Registry › signal Register › activity Note()",
+      "visit": [
+        1
+      ],
+      "edge": {
+        "from": "workflow:Registry/worker:w/namespace:n",
+        "to": "activity:Note/worker:w/namespace:n",
+        "kind": "activityCall"
+      }
+    },
+    {
+      "id": "workflow:Registry/3",
+      "lane": "workflow:Registry",
+      "kind": "start",
+      "stmt": "workflow:Registry › signal Register › activity Note()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Registry/4",
+      "lane": "workflow:Registry",
+      "kind": "end",
+      "stmt": "workflow:Registry › signal Register › activity Note()",
+      "visit": [
+        1
+      ],
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Registry/5",
+      "lane": "workflow:Registry",
+      "kind": "reach",
+      "stmt": "workflow:Registry › await signal Register -\u003e name"
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › close complete"
+    },
+    {
+      "id": "workflow:Registry/6",
+      "lane": "workflow:Registry",
+      "kind": "end",
+      "stmt": "workflow:Registry › await signal Register -\u003e name",
+      "from": "workflow:Root/1"
+    },
+    {
+      "id": "workflow:Registry/7",
+      "lane": "workflow:Registry",
+      "kind": "reach",
+      "stmt": "workflow:Registry › close complete"
+    }
+  ]
+}

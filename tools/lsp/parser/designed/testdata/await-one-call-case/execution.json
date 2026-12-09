@@ -79,12 +79,6 @@
       }
     },
     {
-      "id": "workflow:Peer/4",
-      "lane": "workflow:Peer",
-      "kind": "reach",
-      "stmt": "workflow:Peer › close complete"
-    },
-    {
       "id": "workflow:Root/6",
       "lane": "workflow:Root",
       "kind": "arrive",
@@ -122,6 +116,12 @@
       "lane": "workflow:Root",
       "kind": "reach",
       "stmt": "workflow:Root › await one › signal Go › close complete"
+    },
+    {
+      "id": "workflow:Peer/4",
+      "lane": "workflow:Peer",
+      "kind": "reach",
+      "stmt": "workflow:Peer › close complete"
     }
   ]
 }
