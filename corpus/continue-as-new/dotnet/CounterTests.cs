@@ -49,7 +49,9 @@ public class CounterTests
             await h.GetResultAsync();
             var first = env.Client.GetWorkflowHandle(h.Id, runId: h.FirstExecutionRunId);
             var second = env.Client.GetWorkflowHandle(h.Id); // no run ID: the current run
-            var successor = (await second.DescribeAsync()).RunId;
+            var described = await second.DescribeAsync();
+            var successor = described.RunId;
+            Assert.Equal(h.Id, described.Id);
             Assert.NotEqual(h.FirstExecutionRunId, successor);
             var started = (await second.FetchHistoryAsync()).Events.First().WorkflowExecutionStartedEventAttributes;
             Assert.Equal(h.FirstExecutionRunId, started.ContinuedExecutionRunId);

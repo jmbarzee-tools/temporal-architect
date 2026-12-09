@@ -44,6 +44,7 @@ successor_is_a_linked_run(_Config) ->
     #{attributes := {workflow_execution_continued_as_new_event_attributes, Closed}} =
         lists:last(corpus_temporal:history(First)),
     #{new_execution_run_id := Successor} = Closed,
+    ?assertNotEqual(<<>>, Successor),
     ?assertNotEqual(FirstRun, Successor),
     [#{attributes := {workflow_execution_started_event_attributes, Started}} | _] =
         corpus_temporal:history(First#{run_id => Successor}),

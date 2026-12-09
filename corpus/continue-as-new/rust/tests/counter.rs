@@ -96,12 +96,12 @@ async fn counter_successor_is_a_linked_run_of_the_same_workflow() {
         let first_run = h.run_id().unwrap();
         // No run ID: the current run.
         let second = env.client.get_workflow_handle::<UntypedWorkflow>("counter-3");
-        let successor = second
+        let described = second
             .describe(WorkflowDescribeOptions::default())
             .await
-            .unwrap()
-            .run_id()
-            .to_owned();
+            .unwrap();
+        assert_eq!(described.id(), "counter-3");
+        let successor = described.run_id().to_owned();
         assert_ne!(successor, first_run);
         let events = second
             .fetch_history(WorkflowFetchHistoryOptions::default())

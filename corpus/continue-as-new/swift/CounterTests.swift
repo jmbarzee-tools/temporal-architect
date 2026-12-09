@@ -59,7 +59,9 @@ struct CounterTests {
             _ = try await h.result()
             let firstRunID = try #require(h.firstExecutionRunID)
             let second = client.workflowHandle(type: Counter.self, id: h.id)  // no run ID: the current run
-            let successor = try await second.describe().execution.runID
+            let described = try await second.describe().execution
+            let successor = described.runID
+            #expect(described.workflowID == h.id)
             #expect(successor != firstRunID)
             let started = try await second.fetchHistoryEvents().first!.workflowExecutionStartedEventAttributes
             #expect(started.continuedExecutionRunID == firstRunID)

@@ -37,7 +37,9 @@ final class CounterTest extends TimeSkippingWorkflowTestCase
         $second = $this->latest($first); // no run ID: the current run
         $this->runTo($second, EventType::EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED);
         $firstRun = $first->getExecution()->getRunID();
-        $successor = $second->getExecution()->getRunID();
+        $described = $second->describe()->info->execution;
+        $successor = $described->getRunID();
+        self::assertSame($first->getExecution()->getID(), $described->getID());
         self::assertNotSame($firstRun, $successor);
         $started = $this->events($second)[0]->getWorkflowExecutionStartedEventAttributes();
         self::assertSame($firstRun, $started?->getContinuedExecutionRunId());

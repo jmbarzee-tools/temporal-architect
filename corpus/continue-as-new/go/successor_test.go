@@ -48,15 +48,15 @@ func TestCounterSuccessorIsALinkedRunOfTheSameWorkflow(t *testing.T) {
 	require.Equal(t, run.GetID(), current.WorkflowExecutionInfo.Execution.WorkflowId)
 	require.NotEqual(t, first, successor)
 
-	started := events(t, ctx, c, run.GetID(), successor)[0].GetWorkflowExecutionStartedEventAttributes()
+	started := runEvents(t, ctx, c, run.GetID(), successor)[0].GetWorkflowExecutionStartedEventAttributes()
 	require.Equal(t, first, started.GetContinuedExecutionRunId())
-	closed := events(t, ctx, c, run.GetID(), first)
+	closed := runEvents(t, ctx, c, run.GetID(), first)
 	last := closed[len(closed)-1].GetWorkflowExecutionContinuedAsNewEventAttributes()
 	require.Equal(t, successor, last.GetNewExecutionRunId())
 }
 
-// events is one run's history.
-func events(t *testing.T, ctx context.Context, c client.Client, id, runID string) []*historypb.HistoryEvent {
+// runEvents is one run's history.
+func runEvents(t *testing.T, ctx context.Context, c client.Client, id, runID string) []*historypb.HistoryEvent {
 	var out []*historypb.HistoryEvent
 	iter := c.GetWorkflowHistory(ctx, id, runID, false, enumspb.HISTORY_EVENT_FILTER_TYPE_ALL_EVENT)
 	for iter.HasNext() {

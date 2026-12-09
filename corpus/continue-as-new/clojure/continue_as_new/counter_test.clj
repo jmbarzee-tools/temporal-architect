@@ -56,7 +56,9 @@
         first-id (.getRunId first-run)]
     (result "counter-3")
     ;; No run id: the current run.
-    (let [successor (-> (client) (.newUntypedWorkflowStub "counter-3") (.describe) (.getExecution) (.getRunId))]
+    (let [current (-> (client) (.newUntypedWorkflowStub "counter-3") (.describe) (.getExecution))
+          successor (.getRunId current)]
+      (is (= "counter-3" (.getWorkflowId current)))
       (is (not= first-id successor))
       (is (= first-id (-> (history successor) first .getWorkflowExecutionStartedEventAttributes .getContinuedExecutionRunId)))
       (is (= successor (-> (history first-id) last .getWorkflowExecutionContinuedAsNewEventAttributes .getNewExecutionRunId))))))

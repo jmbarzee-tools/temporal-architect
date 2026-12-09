@@ -36,7 +36,9 @@ module ContinueAsNew
           h.result
           first = env.client.workflow_handle(h.id, run_id: h.first_execution_run_id)
           second = env.client.workflow_handle(h.id) # no run ID: the current run
-          successor = second.describe.run_id
+          described = second.describe
+          successor = described.run_id
+          assert_equal h.id, described.id
           refute_equal h.first_execution_run_id, successor
           started = second.fetch_history.events.first.workflow_execution_started_event_attributes
           assert_equal h.first_execution_run_id, started.continued_execution_run_id

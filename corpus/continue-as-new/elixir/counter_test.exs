@@ -32,6 +32,7 @@ defmodule ContinueAsNew.CounterTest do
     {:ok, history} = TemporalSdk.get_workflow_history(Corpus.Temporal.cluster(), first)
     %{attributes: {:workflow_execution_continued_as_new_event_attributes, closed}} = List.last(history)
     successor = closed.new_execution_run_id
+    refute successor in ["", nil]
     refute successor == first.run_id
 
     {:ok, [%{attributes: {:workflow_execution_started_event_attributes, started}} | _]} =

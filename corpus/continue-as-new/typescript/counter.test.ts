@@ -41,7 +41,9 @@ test('Counter successor is a linked run of the same workflow', async () => {
     await h.result();
     const first = env.client.workflow.getHandle(h.workflowId, h.firstExecutionRunId);
     const second = env.client.workflow.getHandle(h.workflowId); // no run ID: the current run
-    const successor = (await second.describe()).runId;
+    const described = await second.describe();
+    const successor = described.runId;
+    assert.equal(described.workflowId, h.workflowId);
     assert.notEqual(successor, h.firstExecutionRunId);
     const started = (await second.fetchHistory()).events![0].workflowExecutionStartedEventAttributes;
     assert.equal(started?.continuedExecutionRunId, h.firstExecutionRunId);

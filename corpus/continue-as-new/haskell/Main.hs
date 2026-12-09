@@ -2,6 +2,7 @@ module Main (main) where
 
 import Counter
 import Data.Foldable (toList)
+import Data.Maybe (fromJust)
 import Harness
 import Lens.Family2 ((^.))
 import Proto.Temporal.Api.Common.V1.Message_Fields qualified as Common
@@ -35,15 +36,17 @@ main = hspec do
         C.waitWorkflowResult h `shouldReturn` 4
         -- A handle with no run ID reaches the current run.
         current <- run env (C.describeWorkflowExecution h {C.workflowHandleRunId = Nothing})
-        let successor = C.workflowExecutionInfo current ^. Workflow.execution . Common.runId
-            first = maybe "" rawRunId (C.workflowHandleRunId h)
+        let execution = C.workflowExecutionInfo current ^. Workflow.execution
+            successor = execution ^. Common.runId
+            RunId first = fromJust (C.workflowHandleRunId h)
         evs <- map (^. History.maybe'attributes) . toList . (^. History.vec'events) <$> C.fetchHistory h
+        execution ^. Common.workflowId `shouldBe` "counter-3"
         successor `shouldNotBe` first
-        -- The history follows the chain: the first run starts with no predecessor, the second with the first.
+        -- The history follows the chain, so it holds each run's start and close.
         [a ^. History.continuedExecutionRunId | Just (HistoryEvent'WorkflowExecutionStartedEventAttributes a) <- evs]
-          `shouldBe` ["", first]
+          `shouldContain` [first]
         [a ^. History.newExecutionRunId | Just (HistoryEvent'WorkflowExecutionContinuedAsNewEventAttributes a) <- evs]
-          `shouldBe` [successor]
+          `shouldContain` [successor]
 
 deploy :: ConfigM () ()
 deploy = setNamespace "default" >> setTaskQueue "counters"

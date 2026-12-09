@@ -65,7 +65,9 @@ class CounterTest {
     WorkflowExecution first = WorkflowClient.start(counter("counter-3")::run, 2L, 4L);
     client.newUntypedWorkflowStub("counter-3").getResult(Long.class);
     // No run id: the current run.
-    String successor = client.newUntypedWorkflowStub("counter-3").describe().getExecution().getRunId();
+    WorkflowExecution current = client.newUntypedWorkflowStub("counter-3").describe().getExecution();
+    assertEquals("counter-3", current.getWorkflowId());
+    String successor = current.getRunId();
     assertNotEquals(first.getRunId(), successor);
     List<HistoryEvent> second = client.fetchHistory("counter-3", successor).getEvents();
     assertEquals(
