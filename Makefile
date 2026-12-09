@@ -168,7 +168,7 @@ publish-npm-libs:
 
 # ── Test targets ─────────────────────────────────────────────────────────────
 
-.PHONY: test vet typecheck typecheck-visualizer test-visualizer verify-visualizer
+.PHONY: test vet typecheck typecheck-visualizer test-visualizer verify-visualizer gen-visualizer-fixtures check-visualizer-fixtures
 
 ## Run every typecheck gate
 typecheck: typecheck-visualizer
@@ -185,8 +185,24 @@ typecheck-visualizer: tools/visualizer/node_modules/.package-lock.json
 test-visualizer: tools/visualizer/node_modules/.package-lock.json
 	cd tools/visualizer && npm test
 
-## The visualizer gate CI runs: its unit tests.
-verify-visualizer: test-visualizer
+## Regenerate the visualizer's reference fixtures: each .ast.json is the
+## `definitions` of `twf parse` over the design directory beside it. Run from
+## that directory so the recorded sites are relative to it.
+VISUALIZER_DESIGNS := tools/visualizer/src/tree/designs
+gen-visualizer-fixtures: build-lsp
+	@for d in $(patsubst %.ast.json,%,$(notdir $(wildcard $(VISUALIZER_DESIGNS)/*.ast.json))); do \
+		(cd $(VISUALIZER_DESIGNS) && $(CURDIR)/$(BIN_DIR)/twf parse $$d | jq --indent 1 '{definitions}' > $$d.ast.json.tmp) \
+			&& mv $(VISUALIZER_DESIGNS)/$$d.ast.json.tmp $(VISUALIZER_DESIGNS)/$$d.ast.json || exit 1; \
+	done
+	@echo "Regenerated $(VISUALIZER_DESIGNS)/*.ast.json"
+
+## Fail if a committed fixture has drifted from its design.
+check-visualizer-fixtures: gen-visualizer-fixtures
+	@git diff --exit-code -- $(VISUALIZER_DESIGNS) \
+		|| { echo "Visualizer fixtures are stale — run 'make gen-visualizer-fixtures' and commit the result."; exit 1; }
+
+## The visualizer gate CI runs: fixtures match their designs, and its unit tests.
+verify-visualizer: check-visualizer-fixtures test-visualizer
 
 ## Run Go tests
 # tools/sampler is its own module (resolved against ../lsp via the repo-root

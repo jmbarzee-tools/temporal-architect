@@ -99,13 +99,13 @@ describe.each(names)('a step selected in %s', name => {
     tab(container, 'Sequence')
     fireEvent.click(stepEl(container, key))
     tab(container, 'Tree')
-    fireEvent.click(container.querySelector('.block-header')!)
+    fireEvent.click(container.querySelector('.block-workflow .block-header')!)
     expect([...view(container).querySelectorAll('.path-selected')].map(m => m.getAttribute('data-stmt'))).toEqual([eventOf(sample.execution, key)!.stmt])
   })
 
   it('selected in the tree is marked in the sequence, and let go by selecting it again', () => {
     const { container } = canvas(name)
-    fireEvent.click(container.querySelector('.block-header')!)
+    fireEvent.click(container.querySelector('.block-workflow .block-header')!)
     // A block whose step the sequence draws.
     const path = pathOf(sample.execution)
     const drawn = new Set(fromExecution(sample.execution, sample.graph, sample.knobs).steps.map(s => s.key))

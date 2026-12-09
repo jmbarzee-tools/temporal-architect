@@ -682,6 +682,183 @@
    ]
   },
   {
+   "type": "workerDef",
+   "site": {
+    "file": "agent-sandbox/deploy/v1/deploy.twf",
+    "line": 8,
+    "column": 1
+   },
+   "name": "agents",
+   "packageId": "github.com/jmbarzee/temporal-agent-sandbox/twf/deploy/v1",
+   "workflows": [
+    {
+     "package": "agent",
+     "name": "Agent",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 9,
+      "column": 17
+     },
+     "resolved": {
+      "name": "Agent",
+      "site": {
+       "file": "agent-sandbox/agent/v1/agent.twf",
+       "line": 7,
+       "column": 1
+      }
+     }
+    }
+   ],
+   "activities": [
+    {
+     "package": "agent",
+     "name": "CallModel",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 10,
+      "column": 17
+     },
+     "resolved": {
+      "name": "CallModel",
+      "site": {
+       "file": "agent-sandbox/agent/v1/agent.twf",
+       "line": 62,
+       "column": 1
+      }
+     }
+    },
+    {
+     "package": "sandbox",
+     "name": "RunTool",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 11,
+      "column": 19
+     },
+     "resolved": {
+      "name": "RunTool",
+      "site": {
+       "file": "agent-sandbox/sandbox/v1/sandbox.twf",
+       "line": 85,
+       "column": 1
+      }
+     }
+    }
+   ],
+   "services": []
+  },
+  {
+   "type": "workerDef",
+   "site": {
+    "file": "agent-sandbox/deploy/v1/deploy.twf",
+    "line": 13,
+    "column": 1
+   },
+   "name": "sandboxes",
+   "packageId": "github.com/jmbarzee/temporal-agent-sandbox/twf/deploy/v1",
+   "workflows": [
+    {
+     "package": "sandbox",
+     "name": "SandboxOrchestrator",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 14,
+      "column": 19
+     },
+     "resolved": {
+      "name": "SandboxOrchestrator",
+      "site": {
+       "file": "agent-sandbox/sandbox/v1/sandbox.twf",
+       "line": 8,
+       "column": 1
+      }
+     }
+    },
+    {
+     "package": "sandbox",
+     "name": "Sandbox",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 15,
+      "column": 19
+     },
+     "resolved": {
+      "name": "Sandbox",
+      "site": {
+       "file": "agent-sandbox/sandbox/v1/sandbox.twf",
+       "line": 24,
+       "column": 1
+      }
+     }
+    }
+   ],
+   "activities": [],
+   "services": []
+  },
+  {
+   "type": "namespaceDef",
+   "site": {
+    "file": "agent-sandbox/deploy/v1/deploy.twf",
+    "line": 17,
+    "column": 1
+   },
+   "name": "agents",
+   "packageId": "github.com/jmbarzee/temporal-agent-sandbox/twf/deploy/v1",
+   "workers": [
+    {
+     "workerName": "agents",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 18,
+      "column": 2
+     },
+     "options": {
+      "entries": [
+       {
+        "key": "task_queue",
+        "value": "agents",
+        "valueType": "string"
+       }
+      ]
+     },
+     "resolvedWorker": {
+      "name": "agents",
+      "site": {
+       "file": "agent-sandbox/deploy/v1/deploy.twf",
+       "line": 8,
+       "column": 1
+      }
+     }
+    },
+    {
+     "workerName": "sandboxes",
+     "site": {
+      "file": "agent-sandbox/deploy/v1/deploy.twf",
+      "line": 21,
+      "column": 2
+     },
+     "options": {
+      "entries": [
+       {
+        "key": "task_queue",
+        "value": "sandboxes",
+        "valueType": "string"
+       }
+      ]
+     },
+     "resolvedWorker": {
+      "name": "sandboxes",
+      "site": {
+       "file": "agent-sandbox/deploy/v1/deploy.twf",
+       "line": 13,
+       "column": 1
+      }
+     }
+    }
+   ],
+   "endpoints": []
+  },
+  {
    "type": "workflowDef",
    "site": {
     "file": "agent-sandbox/sandbox/v1/sandbox.twf",
