@@ -414,6 +414,7 @@ The case that completes first "wins" the race, its body executes (if present), a
 
 - An **inline** timer case that loses is cancelled. Nothing can reach it after the block, so only history changes.
 - **Inline** activity, child workflow and Nexus cases that lose keep running, since their side effects matter. They end with the workflow run (`close complete`, `close fail`, `close continue_as_new`, or external cancellation); for a child workflow, `parent_close_policy` governs what happens at parent close.
+- The branches of an `await all:` case that loses are treated as inline cases of the same kind: a timer is cancelled, an activity, child workflow or Nexus call keeps running, and a bound promise inside is untouched.
 - A promise **bound** with `promise x <- …` is never cancelled by losing a round. It stays awaitable until it resolves or the run ends.
 
 A deadline bound once survives every round it loses:
