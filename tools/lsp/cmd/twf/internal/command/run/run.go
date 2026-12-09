@@ -10,21 +10,25 @@ import (
 	"github.com/jmbarzee/temporal-architect/tools/lsp/cmd/twf/internal/cmdutil"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/designed"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/pipeline"
 	"github.com/spf13/cobra"
 )
 
 // New builds the `run` command.
 func New() *cobra.Command {
-	return cmdutil.Silence(&cobra.Command{
-		Use:   "run <Workflow> <file|dir...>",
-		Short: "Derive a workflow's execution from the design, with no input",
+	var path string
+	cmd := cmdutil.Silence(&cobra.Command{
+		Use:   "run <Workflow> [--path pkg.Path] <file|dir...>",
+		Short: "Derive a workflow's execution from the design, unaided or along a named path",
 		Long: `Derive the execution of one workflow, and of every run it reaches, from the
-design alone, and print the payload (ast, parserGraph, diagnostics) with its
+design, and print the payload (ast, parserGraph, diagnostics) with its
 execution filled. <Workflow> is Name, or pkg.Name where names collide.
 
-The spec decides what it states. Every choice the design leaves to input, and
-every order it has no time for, takes a default:
+--path names a path from the inputs' .twfp files (spec 16), Name or pkg.Name;
+the choices it answers are taken as it says. The spec decides what it states.
+Every other choice the design leaves to input, and every order it has no time
+for, takes a default:
   - an if is not taken; a switch takes its else
   - a loop runs one pass, then leaves along its condition or its first break;
     a for: with neither holds its run there
@@ -48,13 +52,15 @@ every order it has no time for, takes a default:
   - a walk that passes 10,000 events is an error`,
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return cmdutil.CodeToErr(run(args[0], args[1:]))
+			return cmdutil.CodeToErr(run(args[0], path, args[1:]))
 		},
 	})
+	cmd.Flags().StringVar(&path, "path", "", "the named path to take (Name or pkg.Name)")
+	return cmd
 }
 
-func run(name string, paths []string) int {
-	p, err := pipeline.Build(paths)
+func run(name, path string, inputs []string) int {
+	p, err := pipeline.Build(inputs)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
@@ -68,8 +74,12 @@ func run(name string, paths []string) int {
 		return 1
 	}
 	root, err := find(p, name)
+	var along *paths.Path
+	if err == nil && path != "" {
+		along, err = p.Paths.Find(path)
+	}
 	if err == nil {
-		p.Execution, err = designed.Of(p.AST, p.Graph, root)
+		p.Execution, err = designed.Of(p.AST, p.Graph, root, along)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

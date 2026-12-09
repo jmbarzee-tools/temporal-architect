@@ -1,0 +1,40 @@
+# A path answers each choice the design leaves to input: an if taken, a
+# switch's case, a loop's passes (none for one), an await one won by its
+# timer though its call case is listed first.
+
+workflow Root(x: X):
+	if (x.a):
+		activity A()
+	switch (x.kind):
+		case "one":
+			activity A()
+		else:
+			activity B()
+	for (i in x.items):
+		activity A()
+	for:
+		activity B()
+		if (x.done):
+			break
+	await one:
+		activity A():
+			activity B()
+		timer(1h):
+			activity B()
+	close complete
+
+activity A():
+	return 1
+
+activity B():
+	return 2
+
+worker w:
+	workflow Root
+	activity A
+	activity B
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

@@ -11,15 +11,17 @@ import (
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/execution"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/graph"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/pipeline"
 )
 
 var update = flag.Bool("update", false, "rewrite each case's execution.json")
 
 // TestCases runs each case: the spec's conformance cases, one per rule the
-// walk executes, and this package's, one per default. A case is a directory
-// holding design.twf, whose first workflow is the root, and execution.json,
-// what Of derives from it.
+// walk executes, and this package's, one per default or answer. A case is a
+// directory holding design.twf, whose first workflow is the root, and
+// execution.json, what Of derives from it, along path Case when a path.twfp
+// holds one.
 func TestCases(t *testing.T) {
 	for _, glob := range []string{"../../../spec/conformance/*", "testdata/*"} {
 		dirs, _ := filepath.Glob(glob)
@@ -28,8 +30,9 @@ func TestCases(t *testing.T) {
 		}
 		for _, dir := range dirs {
 			t.Run(filepath.Base(dir), func(t *testing.T) {
-				file, g := load(t, dir)
-				x := derive(t, file, g, roots(file)[0])
+				p := load(t, dir)
+				along, _ := p.Paths.Find("Case")
+				x := derive(t, p.AST, p.Graph, roots(p.AST)[0], along)
 				got, err := json.MarshalIndent(x, "", "  ")
 				if err != nil {
 					t.Fatal(err)
@@ -57,25 +60,25 @@ func TestCases(t *testing.T) {
 // holds each execution to the contract.
 func TestReferenceDesigns(t *testing.T) {
 	for _, dir := range []string{"agent-sandbox", "spot-training"} {
-		file, g := load(t, filepath.Join("../../../visualizer/src/tree/designs", dir))
-		for _, wf := range roots(file) {
-			derive(t, file, g, wf)
+		p := load(t, filepath.Join("../../../visualizer/src/tree/designs", dir))
+		for _, wf := range roots(p.AST) {
+			derive(t, p.AST, p.Graph, wf, nil)
 		}
 	}
 }
 
-func load(t *testing.T, dir string) (*ast.File, *graph.Graph) {
+func load(t *testing.T, dir string) pipeline.Payload {
 	t.Helper()
-	file, diags, err := pipeline.ParseFiles([]string{dir})
+	p, err := pipeline.Build([]string{dir})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, d := range diags {
+	for _, d := range p.Diagnostics {
 		if d.Severity == "error" {
 			t.Fatalf("%s:%d: %s", d.Site.File, d.Site.Line, d.Message)
 		}
 	}
-	return file, graph.Extract(file)
+	return p
 }
 
 func roots(file *ast.File) []*ast.WorkflowDef {
@@ -88,9 +91,9 @@ func roots(file *ast.File) []*ast.WorkflowDef {
 	return out
 }
 
-func derive(t *testing.T, file *ast.File, g *graph.Graph, root *ast.WorkflowDef) *execution.Execution {
+func derive(t *testing.T, file *ast.File, g *graph.Graph, root *ast.WorkflowDef, path *paths.Path) *execution.Execution {
 	t.Helper()
-	x, err := Of(file, g, root)
+	x, err := Of(file, g, root, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +128,7 @@ workflow B():
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Of(file, graph.Extract(file), roots(file)[0]); err == nil {
+	if _, err := Of(file, graph.Extract(file), roots(file)[0], nil); err == nil {
 		t.Error("Of = nil error, want one: the walk never ends")
 	}
 }

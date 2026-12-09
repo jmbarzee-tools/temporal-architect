@@ -9,6 +9,7 @@ import (
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/effective"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/execution"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/flow"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 )
 
 // thread is where one body of a run stands: the workflow's own, a handler's
@@ -40,6 +41,7 @@ type wait struct {
 
 // target is one thing a wait can resolve on.
 type target struct {
+	barred  bool          // a case the path does not let win: it never resolves
 	done    bool          // resolved: a call once it completes
 	call    ast.Statement // an inline call case, and whether it started an attempt
 	attempt bool
@@ -149,16 +151,28 @@ func (e *engine) exec(t *thread) {
 	switch s := s.(type) {
 	case *ast.IfStmt:
 		e.emit(t, execution.Reach, s)
+		if a := e.answer(paths.Take, s, t.passes); a != nil && !a.Else {
+			t.follow(flow.Then)
+			return
+		}
 		t.follow(flow.Else)
 	case *ast.SwitchBlock:
 		e.emit(t, execution.Reach, s)
+		if a := e.answer(paths.Take, s, t.passes); a != nil && a.Case != nil {
+			t.goTo(flow.Edge{From: n, To: flow.Node{At: a.Case}, Kind: flow.Case})
+			return
+		}
 		t.follow(flow.Default)
 	case *ast.ForStmt:
-		if t.passes[s] > 1 {
+		if p := t.passes[s]; p > e.passes(t, s) {
+			if p == 1 { // no pass: reached, never entered
+				e.emit(t, execution.Reach, s)
+			}
 			e.leave(t, s)
 			return
 		}
 		e.emit(t, execution.Reach, s)
+		e.arrive(t, s)
 		t.follow(flow.Iterate)
 	case *ast.ActivityCall:
 		e.call(t, s, false)
@@ -214,10 +228,15 @@ func (e *engine) exec(t *thread) {
 			}
 			targets = append(targets, x)
 		}
+		if a := e.answer(paths.Take, s, t.passes); a != nil {
+			for i, c := range s.Cases {
+				targets[i].barred = c != a.Case
+			}
+		}
 		e.block(t, s, targets...)
 		t.wait.race = s
 		for _, x := range targets { // only the case that wins takes outside input
-			if e.outside(r, x) {
+			if !x.barred && e.outside(r, x) {
 				break
 			}
 		}
@@ -393,7 +412,7 @@ func (e *engine) outside(r *run, x *target) bool {
 	if x.signal == "" || signal && e.sent[r.def][name] {
 		return false
 	}
-	if len(r.pending[x.signal]) == 0 && r.inflight[x.signal] == 0 {
+	if !e.scheduled(r, x.signal) && len(r.pending[x.signal]) == 0 && r.inflight[x.signal] == 0 {
 		e.deliver(r, x.signal, nil)
 	}
 	return true
@@ -466,6 +485,8 @@ func (e *engine) branches(t *thread, n flow.Node) *join {
 // ready reports whether x has resolved, and whether it failed.
 func (e *engine) ready(r *run, x *target) (ok, bad bool) {
 	switch {
+	case x.barred:
+		return false, false
 	case x.done:
 		return true, false
 	case x.timer > 0:

@@ -1,10 +1,12 @@
-// Package designed derives a design's execution with no input: the unaided
-// path of one workflow and of every run it reaches, in the execution contract.
+// Package designed derives a design's execution: the path of one workflow and
+// of every run it reaches, in the execution contract, unaided or as a named
+// path (spec 16) answers.
 //
 // It walks each run's flow graph. The spec decides what it states; each such
 // rule has a case under tools/spec/conformance. Every choice the design
-// leaves to input takes a default, and an order the spec has no time for is
-// fixed by one; `twf run --help` lists them, each with a case in testdata.
+// leaves to input takes the path's answer, else a default, and an order the
+// spec has no time for is fixed by one; `twf run --help` lists them, each with
+// a case in testdata.
 //
 // A lane ends with an event of its own: its close, or the return or last
 // statement of a body that ends without one; the failed end of an unrouted
@@ -23,20 +25,24 @@ import (
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/execution"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/flow"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/graph"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/stmtid"
 )
 
 // most is how many events a walk takes before it gives up on an end.
 const most = 10000
 
-// Of derives the unaided execution of root, a workflow of file, whose
-// deployment graph is g.
-func Of(file *ast.File, g *graph.Graph, root *ast.WorkflowDef) (*execution.Execution, error) {
+// Of derives the execution of root, a workflow of file, whose deployment
+// graph is g, as path answers its choices; a nil path is the unaided one.
+func Of(file *ast.File, g *graph.Graph, root *ast.WorkflowDef, path *paths.Path) (*execution.Execution, error) {
 	e := &engine{
-		file: file, ids: stmtid.Build(file),
+		file: file, ids: stmtid.Build(file), occurred: map[occurrence]bool{},
 		edges: map[edgeAt]*execution.Edge{}, nodes: map[string]string{},
 		flows: map[*ast.WorkflowDef]*flow.Graph{}, fors: map[ast.Statement][]*ast.ForStmt{},
 		sent: map[*ast.WorkflowDef]map[string]bool{}, started: map[*ast.WorkflowDef]bool{},
+	}
+	if path != nil {
+		e.answers = path.Answers
 	}
 	e.index(g)
 	r := e.begin(root, e.nodes[e.key(root)], nil)
@@ -50,18 +56,20 @@ func Of(file *ast.File, g *graph.Graph, root *ast.WorkflowDef) (*execution.Execu
 }
 
 type engine struct {
-	file    *ast.File
-	ids     *stmtid.Index
-	edges   map[edgeAt]*execution.Edge // the first dispatch edge at each site, by its caller's node
-	nodes   map[string]string          // each workflow's node, by its definition key
-	flows   map[*ast.WorkflowDef]*flow.Graph
-	fors    map[ast.Statement][]*ast.ForStmt // the fors around each statement, outermost first
-	sent    map[*ast.WorkflowDef]map[string]bool
-	started map[*ast.WorkflowDef]bool
-	runs    []*run
-	events  []*event
-	seq     int           // the order things begin in: threads, waits, timers
-	now     time.Duration // how long the literal timers fired so far have waited
+	file     *ast.File
+	ids      *stmtid.Index
+	edges    map[edgeAt]*execution.Edge // the first dispatch edge at each site, by its caller's node
+	nodes    map[string]string          // each workflow's node, by its definition key
+	flows    map[*ast.WorkflowDef]*flow.Graph
+	fors     map[ast.Statement][]*ast.ForStmt // the fors around each statement, outermost first
+	sent     map[*ast.WorkflowDef]map[string]bool
+	started  map[*ast.WorkflowDef]bool
+	answers  []paths.Answer
+	occurred map[occurrence]bool // the occurs drawn, by answer and visit
+	runs     []*run
+	events   []*event
+	seq      int           // the order things begin in: threads, waits, timers
+	now      time.Duration // how long the literal timers fired so far have waited
 }
 
 type edgeAt struct {
@@ -96,8 +104,8 @@ type run struct {
 
 type event struct {
 	execution.Event
-	run  *run
-	from *event
+	run         *run
+	from, after *event
 }
 
 // arrival is one signal or update delivered to a run, from its send or, with
@@ -247,7 +255,7 @@ func (e *engine) fire() bool {
 				continue
 			}
 			for _, x := range t.wait.targets {
-				if x.timer > 0 && !x.fired {
+				if x.timer > 0 && !x.fired && !x.barred {
 					live = append(live, x)
 				}
 			}
@@ -271,19 +279,22 @@ func (e *engine) fire() bool {
 }
 
 // settle completes an await one's inline call case once nothing else can
-// move: with first, only a case listed first among those unresolved.
+// move: with first, only the first case the path lets win.
 func (e *engine) settle(first bool) bool {
 	for _, r := range e.runs {
 		for _, t := range r.threads {
 			if r.closed || t.done || t.wait == nil || t.wait.race == nil {
 				continue
 			}
-			for i, x := range t.wait.targets {
+			for _, x := range t.wait.targets {
+				if x.barred {
+					continue
+				}
 				if x.call != nil && !x.done {
 					e.complete(t, x)
 					return true
 				}
-				if first && i == 0 {
+				if first {
 					break
 				}
 			}
@@ -292,9 +303,12 @@ func (e *engine) settle(first bool) bool {
 	return false
 }
 
-// emit appends an event of kind at s to t's run.
+// emit appends an event of kind at s to t's run, and the occurs a path
+// answers after it.
 func (e *engine) emit(t *thread, kind execution.Kind, s ast.Statement) *event {
-	return e.add(t.run, kind, s, t.visit(e, s))
+	ev := e.add(t.run, kind, s, t.visit(e, s))
+	e.occur(t, s, ev)
+	return ev
 }
 
 func (e *engine) add(r *run, kind execution.Kind, s ast.Statement, visit []int) *event {
@@ -468,6 +482,9 @@ func (e *engine) assemble() *execution.Execution {
 	for _, ev := range e.events {
 		if ev.from != nil {
 			ev.From = ev.from.ID
+		}
+		if ev.after != nil {
+			ev.After = []string{ev.after.ID}
 		}
 		x.Events = append(x.Events, ev.Event)
 	}
