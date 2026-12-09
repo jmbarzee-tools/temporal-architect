@@ -1,0 +1,18 @@
+# 06 call options: "TERMINATE (default — child is killed when parent closes)"
+
+workflow Root():
+	promise slow <- workflow Slow()
+	close complete
+
+workflow Slow():
+	await timer(1h)
+	close complete
+
+worker w:
+	workflow Root
+	workflow Slow
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

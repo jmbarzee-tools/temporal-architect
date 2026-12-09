@@ -1,0 +1,50 @@
+{
+  "lanes": [
+    {
+      "id": "workflow:Root",
+      "node": "workflow:Root/worker:w/namespace:n",
+      "endedBy": "workflow:Root/3"
+    },
+    {
+      "id": "workflow:Bad",
+      "node": "workflow:Bad/worker:w/namespace:n",
+      "startedBy": "workflow:Root/1",
+      "endedBy": "workflow:Bad/1"
+    }
+  ],
+  "events": [
+    {
+      "id": "workflow:Root/1",
+      "lane": "workflow:Root",
+      "kind": "reach",
+      "stmt": "workflow:Root › workflow Bad()",
+      "edge": {
+        "from": "workflow:Root/worker:w/namespace:n",
+        "to": "workflow:Bad/worker:w/namespace:n",
+        "kind": "workflowCall"
+      }
+    },
+    {
+      "id": "workflow:Root/2",
+      "lane": "workflow:Root",
+      "kind": "start",
+      "stmt": "workflow:Root › workflow Bad()",
+      "attempt": 1
+    },
+    {
+      "id": "workflow:Bad/1",
+      "lane": "workflow:Bad",
+      "kind": "reach",
+      "stmt": "workflow:Bad › close fail"
+    },
+    {
+      "id": "workflow:Root/3",
+      "lane": "workflow:Root",
+      "kind": "end",
+      "stmt": "workflow:Root › workflow Bad()",
+      "attempt": 1,
+      "outcome": "failed",
+      "from": "workflow:Bad/1"
+    }
+  ]
+}

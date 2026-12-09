@@ -1,0 +1,25 @@
+# 06 Signal and update arrival: "Arrivals still pending at close
+# continue_as_new are dropped"
+
+workflow Root():
+	detach workflow Peer()
+	signal Peer.Ping()
+		id: "peer"
+	close complete
+
+workflow Peer():
+	id_scheme: "peer"
+	signal Ping():
+		pass
+
+	await timer(1h)
+	close continue_as_new
+
+worker w:
+	workflow Root
+	workflow Peer
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"

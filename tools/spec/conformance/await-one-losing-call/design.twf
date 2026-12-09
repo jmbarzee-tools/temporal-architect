@@ -1,0 +1,28 @@
+# 06 Await One: "Inline activity, child workflow and Nexus cases that lose keep
+# running"
+
+workflow Root():
+	promise fetched <- activity Fetch()
+	await one:
+		fetched:
+			await timer(2h)
+		workflow Child():
+			close fail
+	close complete
+
+workflow Child():
+	await timer(1h)
+	close complete
+
+activity Fetch():
+	return
+
+worker w:
+	workflow Root
+	workflow Child
+	activity Fetch
+
+namespace n:
+	worker w
+		options:
+			task_queue: "q"
