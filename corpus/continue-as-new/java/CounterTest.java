@@ -1,13 +1,16 @@
 package continueasnew;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import io.temporal.api.common.v1.WorkflowExecution;
 import io.temporal.api.enums.v1.WorkflowExecutionStatus;
+import io.temporal.api.history.v1.HistoryEvent;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
 import io.temporal.client.WorkflowTargetOptions;
 import io.temporal.testing.TestWorkflowEnvironment;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,5 +57,26 @@ class CounterTest {
             .newUntypedWorkflowStub(WorkflowTargetOptions.newBuilder().setWorkflowExecution(first).build())
             .describe()
             .getStatus());
+  }
+
+  @Test
+  void counterSuccessorIsALinkedRunOfTheSameWorkflow() {
+    WorkflowClient client = env.getWorkflowClient();
+    WorkflowExecution first = WorkflowClient.start(counter("counter-3")::run, 2L, 4L);
+    client.newUntypedWorkflowStub("counter-3").getResult(Long.class);
+    // No run id: the current run.
+    String successor = client.newUntypedWorkflowStub("counter-3").describe().getExecution().getRunId();
+    assertNotEquals(first.getRunId(), successor);
+    List<HistoryEvent> second = client.fetchHistory("counter-3", successor).getEvents();
+    assertEquals(
+        first.getRunId(),
+        second.get(0).getWorkflowExecutionStartedEventAttributes().getContinuedExecutionRunId());
+    List<HistoryEvent> closed = client.fetchHistory("counter-3", first.getRunId()).getEvents();
+    assertEquals(
+        successor,
+        closed
+            .get(closed.size() - 1)
+            .getWorkflowExecutionContinuedAsNewEventAttributes()
+            .getNewExecutionRunId());
   }
 }

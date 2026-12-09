@@ -5,7 +5,8 @@
             [taoensso.timbre :as log]
             [temporal.client.core :as c]
             [temporal.testing.env :as e])
-  (:import [io.temporal.api.enums.v1 WorkflowExecutionStatus]
+  (:import [io.temporal.api.common.v1 WorkflowExecution]
+           [io.temporal.api.enums.v1 WorkflowExecutionStatus]
            [io.temporal.client WorkflowClient WorkflowTargetOptions]
            [io.temporal.testing TestWorkflowEnvironment]
            [java.util.concurrent TimeUnit]))
@@ -44,3 +45,18 @@
                                             (.build)))
                (.describe)
                (.getStatus))))))
+
+(defn- history
+  "A run's events, by its run id."
+  [run-id]
+  (.getEvents (.fetchHistory (client) "counter-3" ^String run-id)))
+
+(deftest counter-successor-is-a-linked-run-of-the-same-workflow
+  (let [^WorkflowExecution first-run (start "counter-3" {:count 2 :limit 4})
+        first-id (.getRunId first-run)]
+    (result "counter-3")
+    ;; No run id: the current run.
+    (let [successor (-> (client) (.newUntypedWorkflowStub "counter-3") (.describe) (.getExecution) (.getRunId))]
+      (is (not= first-id successor))
+      (is (= first-id (-> (history successor) first .getWorkflowExecutionStartedEventAttributes .getContinuedExecutionRunId)))
+      (is (= successor (-> (history first-id) last .getWorkflowExecutionContinuedAsNewEventAttributes .getNewExecutionRunId))))))

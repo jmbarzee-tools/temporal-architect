@@ -49,6 +49,27 @@ struct CounterTests {
     }
 
     @Test
+    func counterSuccessorIsALinkedRunOfTheSameWorkflow() async throws {
+        try await withCounter { client, q in
+            let h = try await client.startWorkflow(
+                type: Counter.self,
+                options: .init(id: "counter-3", taskQueue: q),
+                input: Counter.Input(count: 2, limit: 4)
+            )
+            _ = try await h.result()
+            let firstRunID = try #require(h.firstExecutionRunID)
+            let second = client.workflowHandle(type: Counter.self, id: h.id)  // no run ID: the current run
+            let successor = try await second.describe().execution.runID
+            #expect(successor != firstRunID)
+            let started = try await second.fetchHistoryEvents().first!.workflowExecutionStartedEventAttributes
+            #expect(started.continuedExecutionRunID == firstRunID)
+            let first = client.workflowHandle(type: Counter.self, id: h.id, runID: firstRunID)
+            let closed = try await first.fetchHistoryEvents().last!.workflowExecutionContinuedAsNewEventAttributes
+            #expect(closed.newExecutionRunID == successor)
+        }
+    }
+
+    @Test
     func wireNamesAreTheTwfNames() {
         #expect(Counter.name == "Counter")
         #expect(CounterActivities.Activities.Increment.name == "Increment")
