@@ -348,12 +348,11 @@ func (e *engine) deliver(r *run, key string, from *event) {
 // outside delivers the input x waits on when no workflow in the design sends
 // it and none is pending or on its way.
 func (e *engine) outside(r *run, x *target) {
-	if x.signal == "" || e.sent[r.def][strings.TrimPrefix(x.signal, "signal ")] && strings.HasPrefix(x.signal, "signal ") {
+	name, signal := strings.CutPrefix(x.signal, "signal ")
+	if x.signal == "" || signal && e.sent[r.def][name] || len(r.pending[x.signal]) > 0 || r.inflight[x.signal] > 0 {
 		return
 	}
-	if len(r.pending[x.signal]) == 0 && r.inflight[x.signal] == 0 {
-		e.deliver(r, x.signal, nil)
-	}
+	e.deliver(r, x.signal, nil)
 }
 
 // arm starts what s waits on through target: a timer, a call, a run, or a
