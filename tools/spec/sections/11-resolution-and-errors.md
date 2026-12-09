@@ -115,6 +115,18 @@ Diagnostics for [`id_scheme:`](./01-workflows.md#id-scheme) and [addressed signa
 An address on the send's own line (`signal X.Y() id: w`) is also `ADDRESS_MISPLACED`. A handler
 declaration after the first body statement is a targeted syntax error.
 
+### Path Properties
+
+Diagnostics for what a body's statements can reach.
+
+| Code | Trigger | Severity |
+|---|---|---|
+| `LOOP_CONTROL_MISPLACED` | a `break` or `continue` with no `for` around it ([Break and Continue](./06-statement-syntax.md#break-and-continue)) | error |
+| `CONDITION_UNPAIRED` | a condition awaited that no `set` can precede (a handler's `set` precedes every await), or declared in `state:` and never awaited | error; warning when never awaited |
+| `PROMISE_NEVER_AWAITED` | a bound promise that no await, `await one` case or signal send to its handle takes after its binding | warning |
+| `UNREACHABLE_STATEMENT` | a statement no path reaches: after a `close`, `return`, `break` or `continue` every path before it takes, or after a loop that never ends; in workflows, activities and sync Nexus operations | hint |
+| `UNBOUNDED_LOOP` | a reached `for:` with no header whose body has no reached `break` of it, `return` or `close` (`close continue_as_new` included) | warning |
+
 ### Per-instance Worker Families
 
 Diagnostics for [per-instance worker families](./03-workers-and-namespaces.md#per-instance-worker-families) and [queue matching](./03-workers-and-namespaces.md#queue-matching).
