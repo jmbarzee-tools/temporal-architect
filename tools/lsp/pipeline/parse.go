@@ -5,10 +5,12 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/ast"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/module"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/parser"
+	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/paths"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/resolver"
 	"github.com/jmbarzee/temporal-architect/tools/lsp/parser/validator"
 )
@@ -28,11 +30,12 @@ type source struct {
 type InputKind int
 
 const (
-	// File is one `.twf` file, parsed as given.
+	// File is one `.twf` or `.twfp` file, parsed as given.
 	File InputKind = iota
-	// Tree is a directory whose `.twf` files are found by a recursive walk.
+	// Tree is a directory whose `.twf` and `.twfp` files are found by a
+	// recursive walk.
 	Tree
-	// Dir is one directory's own `.twf` files, not its subdirectories'.
+	// Dir is one directory's own files, not its subdirectories'.
 	Dir
 )
 
@@ -56,8 +59,9 @@ type Input struct {
 	Kind InputKind
 }
 
-// Source is one in-memory TWF document. Name is used only for diagnostic
-// attribution; an empty Name defaults to "<source>.twf".
+// Source is one in-memory TWF document. Name is used for diagnostic
+// attribution, and a name ending in `.twfp` reads it as paths; an empty Name
+// defaults to "<source>.twf".
 //
 // A source has no directory, so it is in no module: it is checked like a file
 // outside every module, and a package clause is PACKAGE_OUTSIDE_MODULE.
@@ -106,13 +110,15 @@ type Result struct {
 	// Excluded holds the files the file-level exclusions dropped, spelled as
 	// their diagnostics name them.
 	Excluded map[string]bool
+	// Paths are the run's `.twfp` paths, checked against File.
+	Paths *paths.Set
 }
 
 // ParseSources is the multi-source entry point behind ParseFiles and
 // ParseSource: it expands the request's inputs, parses each source
 // independently with per-file line numbers, stamps every definition with its
 // source file and owning package, merges them into a single AST, and resolves
-// and validates that AST once. A file reached by more than one input is parsed
+// and validates that AST once, then checks the `.twfp` paths against it. A file reached by more than one input is parsed
 // once, at its first position.
 func ParseSources(req Request) (Result, error) {
 	if len(req.Inputs) > 0 && len(req.Virtual) > 0 {
@@ -148,11 +154,11 @@ func ParseSources(req Request) (Result, error) {
 			return Result{}, err
 		}
 		if len(files) == 0 {
-			paths := make([]string, len(req.Inputs))
+			inputPaths := make([]string, len(req.Inputs))
 			for i, in := range req.Inputs {
-				paths[i] = in.Path
+				inputPaths[i] = in.Path
 			}
-			return Result{}, fmt.Errorf("no .twf files found in %v", paths)
+			return Result{}, fmt.Errorf("no .twf files found in %v", inputPaths)
 		}
 		for _, f := range files {
 			content, err := e.content(f)
@@ -269,9 +275,15 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 
 	files := make([]*parsed, len(sources))
 	for i, s := range sources {
-		file, parseErrs := parser.ParseFileAll(s.content)
-		files[i] = &parsed{src: s, pos: i, file: file, errs: parseErrs}
-		for _, e := range parseErrs {
+		p := &parsed{src: s, pos: i}
+		if strings.HasSuffix(s.base, ".twfp") { // its header takes part as a .twf's does
+			p.paths, p.errs = paths.Parse(s.content)
+			p.file = p.paths.Header
+		} else {
+			p.file, p.errs = parser.ParseFileAll(s.content)
+		}
+		files[i] = p
+		for _, e := range p.errs {
 			diags = append(diags, FromParseError(e, s.base))
 		}
 	}
@@ -287,6 +299,7 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 
 	// Merge the kept files. A package's identity is its import path.
 	var kept []ast.StampInput
+	var pathFiles []*paths.File
 	excluded := map[string]bool{}
 	for _, p := range files {
 		if p.excluded {
@@ -300,6 +313,14 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 			}
 		} else {
 			in.Dir = p.src.dir
+		}
+		if p.paths != nil { // stamped alone, its package identity is a .twf's beside it
+			p.paths.SourceFile = p.src.base
+			if pkgs := ast.Stamp([]ast.StampInput{in}).Packages; len(pkgs) == 1 {
+				p.paths.PkgID = pkgs[0].ID
+			}
+			pathFiles = append(pathFiles, p.paths)
+			continue
 		}
 		kept = append(kept, in)
 	}
@@ -333,7 +354,8 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 		return 2 * len(sources)
 	}
 
-	resolveErrs := append(pkgErrs, resolver.Resolve(merged)...)
+	set, pathErrs := paths.Check(merged, pathFiles)
+	resolveErrs := append(append(pkgErrs, resolver.Resolve(merged)...), pathErrs...)
 	for _, e := range resolveErrs {
 		if e.File == "" {
 			e.File = defaultFile
@@ -361,7 +383,7 @@ func parseSources(sources []source, defaultFile string, x *expander) Result {
 		diags = append(diags, FromValidateError(e, e.File))
 	}
 
-	return Result{File: merged, Diagnostics: diags, ResolveErrs: resolveErrs, ValidateErrs: validateErrs, Excluded: excluded}
+	return Result{File: merged, Diagnostics: diags, ResolveErrs: resolveErrs, ValidateErrs: validateErrs, Excluded: excluded, Paths: set}
 }
 
 // lessDiag orders diagnostics of one phase by input position of their file,

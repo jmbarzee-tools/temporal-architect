@@ -194,6 +194,23 @@ const (
 	ErrImportNotLoaded
 	// ErrImportNotFound: a path under a known module with no such package.
 	ErrImportNotFound
+
+	// Path errors (spec 16), reported by the paths package on `.twfp` files.
+
+	// ErrPathDuplicate: two paths with one name in a package, at both.
+	ErrPathDuplicate
+	// ErrPathUndefined: a compose or occur naming no path or outside lane.
+	ErrPathUndefined
+	// ErrPathComposeExternal: a compose from a package not in the run.
+	ErrPathComposeExternal
+	// ErrPathComposeCycle: a path that composes itself.
+	ErrPathComposeCycle
+	// ErrPathStaleHead: a head no statement has.
+	ErrPathStaleHead
+	// ErrPathAmbiguousHead: a bare head that siblings share.
+	ErrPathAmbiguousHead
+	// ErrPathMisplacedAnswer: an answer its statement cannot take.
+	ErrPathMisplacedAnswer
 )
 
 // ResolveError represents a resolution error with position info.
@@ -342,6 +359,20 @@ func (k ErrorKind) String() string {
 		return "IMPORT_NOT_LOADED"
 	case ErrImportNotFound:
 		return "IMPORT_NOT_FOUND"
+	case ErrPathDuplicate:
+		return "PATH_DUPLICATE"
+	case ErrPathUndefined:
+		return "PATH_UNDEFINED"
+	case ErrPathComposeExternal:
+		return "PATH_COMPOSE_EXTERNAL"
+	case ErrPathComposeCycle:
+		return "PATH_COMPOSE_CYCLE"
+	case ErrPathStaleHead:
+		return "PATH_STALE_HEAD"
+	case ErrPathAmbiguousHead:
+		return "PATH_AMBIGUOUS_HEAD"
+	case ErrPathMisplacedAnswer:
+		return "PATH_MISPLACED_ANSWER"
 	}
 	return "UNKNOWN"
 }
