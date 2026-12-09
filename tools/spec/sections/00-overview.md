@@ -27,3 +27,4 @@ Cross-cutting topics:
 
 - [Packages and Imports](./14-packages-and-imports.md)
 - [Cross-Workflow Signals](./13-cross-workflow-signals.md)
+- [Paths](./16-paths.md)

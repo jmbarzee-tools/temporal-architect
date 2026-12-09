@@ -54,7 +54,7 @@ twf [flags]
 * [twf mcp](#twf-mcp)	 - Run the MCP server over stdio (parser tools + spec resources)
 * [twf mod](#twf-mod)	 - Module maintenance
 * [twf parse](#twf-parse)	 - Emit the canonical JSON envelope (AST + diagnostics + summary)
-* [twf run](#twf-run)	 - Derive a workflow's execution from the design, with no input
+* [twf run](#twf-run)	 - Derive a workflow's execution from the design, unaided or along a named path
 * [twf spec](#twf-spec)	 - Print the embedded TWF language specification
 * [twf symbols](#twf-symbols)	 - List workflows and activities; --json for envelope output
 * [twf version](#twf-version)	 - Print the twf version
@@ -301,16 +301,18 @@ twf parse <file|dir...> [flags]
 
 ## twf run
 
-Derive a workflow's execution from the design, with no input
+Derive a workflow's execution from the design, unaided or along a named path
 
 ### Synopsis
 
 Derive the execution of one workflow, and of every run it reaches, from the
-design alone, and print the payload (ast, parserGraph, diagnostics) with its
+design, and print the payload (ast, parserGraph, diagnostics) with its
 execution filled. <Workflow> is Name, or pkg.Name where names collide.
 
-The spec decides what it states. Every choice the design leaves to input, and
-every order it has no time for, takes a default:
+--path names a path from the inputs' .twfp files (spec 16), Name or pkg.Name;
+the choices it answers are taken as it says. The spec decides what it states.
+Every other choice the design leaves to input, and every order it has no time
+for, takes a default:
   - an if is not taken; a switch takes its else
   - a loop runs one pass, then leaves along its condition or its first break;
     a for: with neither holds its run there
@@ -334,13 +336,14 @@ every order it has no time for, takes a default:
   - a walk that passes 10,000 events is an error
 
 ```
-twf run <Workflow> <file|dir...> [flags]
+twf run <Workflow> [--path pkg.Path] <file|dir...> [flags]
 ```
 
 ### Options
 
 ```
-  -h, --help   help for run
+  -h, --help          help for run
+      --path string   the named path to take (Name or pkg.Name)
 ```
 
 ### SEE ALSO
