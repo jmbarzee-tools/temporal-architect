@@ -146,7 +146,7 @@ func registerTools(s *mcp.Server) {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:         "twf_run",
 		Title:        "Derive a workflow's execution",
-		Description:  "Derive the execution of one workflow, and of every run it reaches, from the design: unaided, or along a named path from a .twfp file. Returns the payload pipeline payload (ast, parserGraph, diagnostics) with its execution filled, as `twf run` prints it; a path that leaves a run open adds a warning to diagnostics. An error in the design, or in the .twfp a path reads, is a tool error.",
+		Description:  "Derive the execution of one workflow, and of every run it reaches, from the design: unaided, or along a named path from a .twfp file. Returns the pipeline payload (ast, parserGraph, diagnostics) with its execution filled, as `twf run` prints it; a path that leaves a run open adds a warning to diagnostics, which the command prints to stderr instead. An error in the design, or in the .twfp a path reads, is a tool error.",
 		Annotations:  readOnly,
 		OutputSchema: runSchema,
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in runInput) (*mcp.CallToolResult, any, error) {

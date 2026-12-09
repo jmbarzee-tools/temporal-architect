@@ -536,23 +536,35 @@ func TestInlineSourceMatchesTheCLI(t *testing.T) {
 }
 
 // TestRun: twf_run returns the payload `twf run` prints, structured, with the
-// execution filled, along a named path too; a missing workflow is a tool
-// error.
+// execution filled, along a named path too. A path that leaves a run open adds
+// PATH_RUN_INCOMPLETE to diagnostics; an error in the path's own .twfp is a
+// tool error, one in another .twfp is not; a missing workflow is a tool error.
 func TestRun(t *testing.T) {
 	cs := connect(t)
 	dir := t.TempDir()
 	for name, src := range map[string]string{
-		"d.twf":  "workflow Root():\n\tsignal Go():\n\t\tpass\n\n\tawait one:\n\t\tsignal Go:\n\t\t\tclose complete\n\t\ttimer(1h):\n\t\t\tclose complete\n\nworker w:\n\tworkflow Root\n\nnamespace n:\n\tworker w\n\t\toptions:\n\t\t\ttask_queue: \"q\"\n",
-		"p.twfp": "path Hold\n\tworkflow Root\n\t\tawait one:\n\t\t\tsignal Go\n",
+		"d.twf":    "workflow Root():\n\tsignal Go():\n\t\tpass\n\n\tawait one:\n\t\tsignal Go:\n\t\t\tpass\n\t\ttimer(1h):\n\t\t\tpass\n\n\tfor:\n\t\tawait signal Go\n\nworker w:\n\tworkflow Root\n\nnamespace n:\n\tworker w\n\t\toptions:\n\t\t\ttask_queue: \"q\"\n",
+		"p.twfp":   "path Hold\n\tworkflow Root\n\t\tawait one:\n\t\t\tsignal Go\n",
+		"bad.twfp": "path Broken\n\tworkflow Root\n\t\tif (nothing)\n",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
+	run := func(workflow, path string) *sdk.CallToolResult {
+		args := map[string]any{"workflow": workflow, "inputs": []string{dir}}
+		if path != "" {
+			args["path"] = path
+		}
+		return callTool(t, cs, "twf_run", args)
+	}
 
-	res := callTool(t, cs, "twf_run", map[string]any{"workflow": "Root", "inputs": []string{dir}})
+	res := run("Root", "")
 	var p struct {
-		Execution *struct{} `json:"execution"`
+		Execution   *struct{} `json:"execution"`
+		Diagnostics []struct {
+			Code string `json:"code"`
+		} `json:"diagnostics"`
 	}
 	if err := json.Unmarshal([]byte(toolText(t, res)), &p); err != nil || p.Execution == nil {
 		t.Fatalf("no execution in %s (%v)", toolText(t, res), err)
@@ -561,11 +573,43 @@ func TestRun(t *testing.T) {
 		t.Error("twf_run returned no structured content")
 	}
 
-	res = callTool(t, cs, "twf_run", map[string]any{"workflow": "Root", "path": "Hold", "inputs": []string{dir}})
-	toolText(t, res)
+	res = run("Root", "Hold")
+	p.Diagnostics = nil
+	if err := json.Unmarshal([]byte(toolText(t, res)), &p); err != nil {
+		t.Fatal(err)
+	}
+	warned := false
+	for _, d := range p.Diagnostics {
+		warned = warned || d.Code == "PATH_RUN_INCOMPLETE"
+	}
+	if !warned {
+		t.Errorf("a path that leaves a run open has no PATH_RUN_INCOMPLETE in %v", p.Diagnostics)
+	}
 
-	res = callTool(t, cs, "twf_run", map[string]any{"workflow": "Nope", "inputs": []string{dir}})
-	if !res.IsError {
+	if !run("Root", "Broken").IsError {
+		t.Error("an error in the path's own .twfp is not a tool error")
+	}
+	if !run("Nope", "").IsError {
 		t.Error("an unknown workflow is not a tool error")
+	}
+
+	tools, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range tools.Tools {
+		if tool.Name != "twf_run" {
+			continue
+		}
+		raw, _ := json.Marshal(tool.OutputSchema)
+		var schema struct {
+			Required []string `json:"required"`
+		}
+		if err := json.Unmarshal(raw, &schema); err != nil {
+			t.Fatal(err)
+		}
+		if strings.Join(schema.Required, ",") != "ast,diagnostics,execution" {
+			t.Errorf("twf_run output schema requires %v", schema.Required)
+		}
 	}
 }

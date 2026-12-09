@@ -85,7 +85,8 @@ func run(name, path string, inputs []string) int {
 // name, along the named path when path is not empty. It returns the payload
 // with Execution filled, and the warnings a path that leaves a run open
 // raises, which the payload does not carry. An error in the design, or in a
-// .twfp a path along it reads, is an error whose message lists them.
+// .twfp a path along it reads, is an error whose message lists them; the
+// payload beside an error may be partly filled.
 func Derive(name, path string, inputs []string) (pipeline.Payload, []pipeline.Diagnostic, error) {
 	p, err := pipeline.Build(inputs)
 	if err != nil {

@@ -20,7 +20,7 @@ func New() *cobra.Command {
 		Use:   "fmt [flags] <file|dir...>",
 		Short: "Rewrite indentation to tabs; --check to list files that need it",
 		Long: `Rewrite TWF files in place into canonical form; a directory expands to the
-.twf files beneath it, as for ` + "`twf check`" + `. For now it normalizes indentation
+.twf and .twfp files beneath it, as for ` + "`twf check`" + `. For now it normalizes indentation
 only: each line is indented with one tab per level, its level read by column
 as an editor shows it, which fixes every "indented with spaces" error. Nothing but
 leading whitespace changes, and a second run changes nothing. Issue #337
