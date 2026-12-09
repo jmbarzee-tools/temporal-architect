@@ -28,5 +28,24 @@ module ContinueAsNew
         end
       end
     end
+
+    def test_counter_successor_is_a_linked_run_of_the_same_workflow
+      with_env do |env|
+        ContinueAsNew.counter_types(env.client).run do
+          h = env.client.start_workflow(Counter, 2, 4, id: 'counter-3', task_queue: COUNTERS_TASK_QUEUE)
+          h.result
+          first = env.client.workflow_handle(h.id, run_id: h.first_execution_run_id)
+          second = env.client.workflow_handle(h.id) # no run ID: the current run
+          described = second.describe
+          successor = described.run_id
+          assert_equal h.id, described.id
+          refute_equal h.first_execution_run_id, successor
+          started = second.fetch_history.events.first.workflow_execution_started_event_attributes
+          assert_equal h.first_execution_run_id, started.continued_execution_run_id
+          closed = first.fetch_history.events.last.workflow_execution_continued_as_new_event_attributes
+          assert_equal successor, closed.new_execution_run_id
+        end
+      end
+    end
   end
 end

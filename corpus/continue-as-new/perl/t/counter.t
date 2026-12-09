@@ -19,4 +19,16 @@ my $first = $client->get_workflow_handle('counter-2', run_id => $below->first_ex
 ok((grep { CorpusEnv::kind($_) eq 'workflow_execution_continued_as_new_event_attributes' } CorpusEnv::events($first)),
     'the first run continued as new');
 
+# counter-2 ran exactly two runs, so its current run is the first run's successor.
+my $current = wait_for($client->get_workflow_handle('counter-2')->describe)->workflow_execution_info->execution;    # no run ID: the current run
+my $successor = $current->run_id;
+is($current->workflow_id, 'counter-2', 'the successor is a run of the same workflow');
+isnt($successor, $below->first_execution_run_id, 'the successor has a new run ID');
+my ($started) = CorpusEnv::events($client->get_workflow_handle('counter-2', run_id => $successor));
+is($started->workflow_execution_started_event_attributes->continued_execution_run_id, $below->first_execution_run_id,
+    'the successor links to the first run');
+my ($closed) = reverse CorpusEnv::events($first);
+is($closed->workflow_execution_continued_as_new_event_attributes->new_execution_run_id, $successor,
+    'the first run links to the successor');
+
 done_testing;

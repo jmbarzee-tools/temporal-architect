@@ -25,4 +25,19 @@ defmodule ContinueAsNew.CounterTest do
     {:ok, h} = TemporalSdk.get_workflow_history(Corpus.Temporal.cluster(), first)
     assert List.last(h).event_type == :EVENT_TYPE_WORKFLOW_EXECUTION_CONTINUED_AS_NEW
   end
+
+  test "Counter successor is a linked run of the same workflow" do
+    first = Corpus.Temporal.start_workflow(@tq, "Counter", [2, 4], @skip)
+    assert 4 == Corpus.Temporal.result(first)
+    {:ok, history} = TemporalSdk.get_workflow_history(Corpus.Temporal.cluster(), first)
+    %{attributes: {:workflow_execution_continued_as_new_event_attributes, closed}} = List.last(history)
+    successor = closed.new_execution_run_id
+    refute successor in ["", nil]
+    refute successor == first.run_id
+
+    {:ok, [%{attributes: {:workflow_execution_started_event_attributes, started}} | _]} =
+      TemporalSdk.get_workflow_history(Corpus.Temporal.cluster(), %{first | run_id: successor})
+
+    assert started.continued_execution_run_id == first.run_id
+  end
 end

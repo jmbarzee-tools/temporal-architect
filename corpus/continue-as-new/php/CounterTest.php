@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Corpus\ContinueAsNew;
 
 use Temporal\Api\Enums\V1\EventType;
+use Temporal\Api\History\V1\HistoryEvent;
 use Temporal\Client\WorkflowOptions;
 use Temporal\Client\WorkflowStubInterface;
 use Temporal\Testing\TimeSkippingWorkflowTestCase;
@@ -29,6 +30,24 @@ final class CounterTest extends TimeSkippingWorkflowTestCase
         self::assertSame(3, $wf->getResult('int')); // follows the chain of runs
     }
 
+    public function testCounterSuccessorIsALinkedRunOfTheSameWorkflow(): void
+    {
+        $first = $this->start(2, 4);
+        $this->runTo($first, EventType::EVENT_TYPE_WORKFLOW_EXECUTION_CONTINUED_AS_NEW);
+        $second = $this->latest($first); // no run ID: the current run
+        $this->runTo($second, EventType::EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED);
+        $firstRun = $first->getExecution()->getRunID();
+        $described = $second->describe()->info->execution;
+        $successor = $described->getRunID();
+        self::assertSame($first->getExecution()->getID(), $described->getID());
+        self::assertNotSame($firstRun, $successor);
+        $started = $this->events($second)[0]->getWorkflowExecutionStartedEventAttributes();
+        self::assertSame($firstRun, $started?->getContinuedExecutionRunId());
+        $history = $this->events($first);
+        $closed = $history[\array_key_last($history)]->getWorkflowExecutionContinuedAsNewEventAttributes();
+        self::assertSame($successor, $closed?->getNewExecutionRunId());
+    }
+
     private function start(int $count, int $limit): WorkflowStubInterface
     {
         $wf = $this->workflowClient->newUntypedWorkflowStub(
@@ -37,6 +56,12 @@ final class CounterTest extends TimeSkippingWorkflowTestCase
         );
         $this->workflowClient->start($wf, $count, $limit);
         return $wf;
+    }
+
+    /** @return list<HistoryEvent> */
+    private function events(WorkflowStubInterface $run): array
+    {
+        return \iterator_to_array($this->workflowClient->getWorkflowHistory($run->getExecution()), false);
     }
 
     /** The workflow's current run, pinned by its run ID. */
